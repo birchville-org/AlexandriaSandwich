@@ -160,7 +160,7 @@ Erste Schritte (2-Faktor-Authentifizierung):
 5. Besuchen Sie anschliessend https://alex.birchville.org – Sie sind nun authentifiziert.
 
 Dokumentation & Handbuch:
-  https://birchville-org.github.io/AlexandriaSandwich/BENUTZERHANDBUCH/
+  https://docs.birchville.org/AlexandriaSandwich/BENUTZERHANDBUCH/
 
 Bei Rückfragen stehe ich Ihnen gerne zur Verfügung.
 
@@ -192,7 +192,7 @@ Getting Started (2-Factor Authentication):
 5. Navigate to https://alex.birchville.org – you are now fully authenticated.
 
 Documentation & User Guide:
-  https://birchville-org.github.io/AlexandriaSandwich/BENUTZERHANDBUCH/
+  https://docs.birchville.org/AlexandriaSandwich/BENUTZERHANDBUCH/
 
 Feel free to reach out if you have any questions.
 

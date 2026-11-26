@@ -10,13 +10,21 @@ import argparse
 import json
 import sys
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 try:
     import pymupdf
 except ImportError:
     print("Error: PyMuPDF is required. Please install via: pip install pymupdf", file=sys.stderr)
     sys.exit(2)
+
+FALLBACK_FONT_SUBSTRINGS: Tuple[str, ...] = ("LastResort", "AppleSymbols", "NotoSansSymbols2")
+
+
+def _base_font_family(font_name: str) -> str:
+    """Normalize subset prefix and weight/italic suffixes to base font family."""
+    clean = font_name.split("+")[-1]
+    return clean.split("-")[0]
 
 
 def audit_pdf_layout(
@@ -25,12 +33,15 @@ def audit_pdf_layout(
     collision_threshold: int = 12,
     min_width_ratio: float = 0.25,
     min_font_pt: float = 5.5,
+    disallowed_fonts: Sequence[str] = (),
 ) -> Dict[str, Any]:
     """
     Audits a digital PDF for visual layout glitches:
     - Text overlap collisions (rows collapsed on identical y-coordinate)
     - Narrow text column anomalies (e.g. single-word vertical threads)
     - Extreme font shrinkage (scale factor crushed text below readable threshold)
+    - Fallback / tofu font detection (LastResort, AppleSymbols, disallowed fonts)
+    - Running header style & verso/recto mirror symmetry
     - 1:1 page count concordance against reference PDF (if provided)
     """
     if not pdf_path.exists():
@@ -48,7 +59,14 @@ def audit_pdf_layout(
     collision_pages: List[Dict[str, Any]] = []
     narrow_pages: List[Dict[str, Any]] = []
     extreme_font_pages: List[Dict[str, Any]] = []
+    fallback_font_pages: List[Dict[str, Any]] = []
     header_asymmetry_pages: List[Dict[str, Any]] = []
+
+    even_header_families: Dict[str, int] = {}
+    odd_header_families: Dict[str, int] = {}
+    even_header_colors: Dict[int, int] = {}
+    odd_header_colors: Dict[int, int] = {}
+    fallback_targets = tuple(s.lower() for s in (*FALLBACK_FONT_SUBSTRINGS, *disallowed_fonts))
 
     for pno in range(total_pages):
         page = doc[pno]
@@ -57,6 +75,7 @@ def audit_pdf_layout(
 
         words = page.get_text("words")
         blocks = page.get_text("blocks")
+        page_dict = page.get_text("dict")
 
         # 1. Collision Check: detect physical text overlap (clashing words on same vertical band)
         y_buckets: Dict[float, List[Any]] = {}
@@ -106,34 +125,41 @@ def audit_pdf_layout(
                     "words_count": len(words),
                 })
 
-        # 3. Extreme Font Shrinkage Check: text scaled below readable threshold
-        if len(words) >= 15:
-            spans: List[float] = []
-            page_dict = page.get_text("dict")
-            for b in page_dict.get("blocks", []):
-                for l in b.get("lines", []):
-                    for s in l.get("spans", []):
-                        if len(s.get("text", "").strip()) > 0:
-                            spans.append(s.get("size", 10.0))
+        # Collect spans once for font shrinkage, fallback detection, and header audit
+        all_spans: List[Dict[str, Any]] = []
+        header_spans: List[Dict[str, Any]] = []
+        seen_fallback_fonts: set[str] = set()
 
-            if spans:
-                min_f = min(spans)
-                if min_f < min_font_pt:
-                    extreme_font_pages.append({
-                        "page": p_num,
-                        "min_font_pt": round(min_f, 1),
-                        "words_count": len(words),
-                    })
-
-        # 4. Header Symmetry Check: detect unmotivated italic/asymmetric running headers
-        header_spans = []
-        page_dict = page.get_text("dict")
         for b in page_dict.get("blocks", []):
             for l in b.get("lines", []):
                 for s in l.get("spans", []):
-                    if s["bbox"][1] < 45.0 and s.get("text", "").strip():
+                    txt = s.get("text", "").strip()
+                    if not txt:
+                        continue
+                    all_spans.append(s)
+                    if s["bbox"][1] < 45.0:
                         header_spans.append(s)
+                    font_name = s.get("font", "")
+                    if any(fb in font_name.lower() for fb in fallback_targets) and font_name not in seen_fallback_fonts:
+                        seen_fallback_fonts.add(font_name)
+                        fallback_font_pages.append({
+                            "page": p_num,
+                            "font": font_name,
+                            "sample": txt[:40],
+                            "issue": "fallback_font_detected",
+                        })
 
+        # 3. Extreme Font Shrinkage Check: text scaled below readable threshold
+        if len(words) >= 15 and all_spans:
+            min_f = min(s.get("size", 10.0) for s in all_spans)
+            if min_f < min_font_pt:
+                extreme_font_pages.append({
+                    "page": p_num,
+                    "min_font_pt": round(min_f, 1),
+                    "words_count": len(words),
+                })
+
+        # 4. Header Symmetry & Style Check: upright posture, verso/recto mirror, consistent family/color
         for s in header_spans:
             txt = s.get("text", "")
             flags = s.get("flags", 0)
@@ -147,13 +173,72 @@ def audit_pdf_layout(
                     "issue": "italic_header_detected",
                 })
 
+        if len(header_spans) >= 2:
+            sorted_hdr = sorted(header_spans, key=lambda sp: sp["bbox"][0])
+            left_txt = sorted_hdr[0].get("text", "").strip()
+            right_txt = sorted_hdr[-1].get("text", "").strip()
+
+            parity: Optional[int] = None
+            if left_txt.isdigit() and not right_txt.isdigit():
+                printed_num = int(left_txt)
+                parity = printed_num % 2
+                if parity == 1:
+                    header_asymmetry_pages.append({
+                        "page": p_num,
+                        "text": f"{left_txt} | {right_txt}",
+                        "issue": "verso_recto_mirror_mismatch",
+                    })
+            elif right_txt.isdigit() and not left_txt.isdigit():
+                printed_num = int(right_txt)
+                parity = printed_num % 2
+                if parity == 0:
+                    header_asymmetry_pages.append({
+                        "page": p_num,
+                        "text": f"{left_txt} | {right_txt}",
+                        "issue": "verso_recto_mirror_mismatch",
+                    })
+            else:
+                parity = p_num % 2
+
+            fam_bucket = even_header_families if parity == 0 else odd_header_families
+            col_bucket = even_header_colors if parity == 0 else odd_header_colors
+            for s in header_spans:
+                fam = _base_font_family(s.get("font", ""))
+                if fam:
+                    fam_bucket[fam] = fam_bucket.get(fam, 0) + 1
+                col = int(s.get("color", 0))
+                col_bucket[col] = col_bucket.get(col, 0) + 1
+
+    if even_header_families and odd_header_families:
+        top_even_fam = max(even_header_families, key=lambda k: even_header_families[k])
+        top_odd_fam = max(odd_header_families, key=lambda k: odd_header_families[k])
+        if top_even_fam != top_odd_fam:
+            header_asymmetry_pages.append({
+                "page": 0,
+                "even_font": top_even_fam,
+                "odd_font": top_odd_fam,
+                "issue": "verso_recto_font_mismatch",
+            })
+
+    if even_header_colors and odd_header_colors:
+        top_even_col = max(even_header_colors, key=lambda k: even_header_colors[k])
+        top_odd_col = max(odd_header_colors, key=lambda k: odd_header_colors[k])
+        if top_even_col != top_odd_col:
+            header_asymmetry_pages.append({
+                "page": 0,
+                "even_color": hex(top_even_col),
+                "odd_color": hex(top_odd_col),
+                "issue": "verso_recto_color_mismatch",
+            })
+
     doc.close()
 
     faulty_pages_set = (
         {p["page"] for p in collision_pages}
         | {p["page"] for p in narrow_pages}
         | {p["page"] for p in extreme_font_pages}
-        | {p["page"] for p in header_asymmetry_pages}
+        | {p["page"] for p in fallback_font_pages}
+        | {p["page"] for p in header_asymmetry_pages if p.get("page", 0) > 0}
     )
     clean_pages_count = total_pages - len(faulty_pages_set)
     quality_score = round(clean_pages_count / total_pages * 100, 2) if total_pages > 0 else 100.0
@@ -170,11 +255,13 @@ def audit_pdf_layout(
         "collisions_count": len(collision_pages),
         "narrow_columns_count": len(narrow_pages),
         "extreme_font_count": len(extreme_font_pages),
+        "fallback_fonts_count": len(fallback_font_pages),
         "header_asymmetries_count": len(header_asymmetry_pages),
         "issues": {
             "collisions": collision_pages,
             "narrow_columns": narrow_pages,
             "extreme_font": extreme_font_pages,
+            "fallback_fonts": fallback_font_pages,
             "header_asymmetries": header_asymmetry_pages,
         }
     }
@@ -186,6 +273,7 @@ def main():
     parser.add_argument("--reference", "-r", help="Path to reference aligned/facsimile PDF")
     parser.add_argument("--json", action="store_true", help="Output raw JSON metrics")
     parser.add_argument("--threshold-collision", type=int, default=12, help="Word count threshold on same Y-bucket (default: 12)")
+    parser.add_argument("--disallow-font", action="append", default=[], help="Additional font family substring to flag if embedded")
     args = parser.parse_args()
 
     pdf_p = Path(args.pdf)
@@ -195,6 +283,7 @@ def main():
         pdf_path=pdf_p,
         reference_pdf=ref_p,
         collision_threshold=args.threshold_collision,
+        disallowed_fonts=args.disallow_font,
     )
 
     if args.json:
@@ -212,6 +301,8 @@ def main():
     print(f"Collisions:       {result['collisions_count']} pages")
     print(f"Narrow Columns:   {result['narrow_columns_count']} pages")
     print(f"Extreme Scaling:  {result['extreme_font_count']} pages")
+    print(f"Fallback Fonts:   {result['fallback_fonts_count']} hits")
+    print(f"Header Issues:    {result['header_asymmetries_count']} hits")
     print("-" * 68)
 
     issues = result["issues"]
@@ -236,10 +327,20 @@ def main():
         if len(issues["extreme_font"]) > 10:
             print(f"  ... and {len(issues['extreme_font']) - 10} more pages.")
 
-    if not issues["collisions"] and not issues["narrow_columns"] and not issues["extreme_font"]:
-        print("\n✨ All pages verified! Zero collisions, well-balanced columns, and crisp scholarly typography.")
+    if issues["fallback_fonts"]:
+        print("\n⚠️ Fallback / Tofu Fonts Detected:")
+        for item in issues["fallback_fonts"][:10]:
+            print(f"  • Page {item['page']:3d}: {item['font']} ({item['sample']})")
+        if len(issues["fallback_fonts"]) > 10:
+            print(f"  ... and {len(issues['fallback_fonts']) - 10} more entries.")
+
+    if issues["header_asymmetries"]:
+        print("\n⚠️ Header Style / Symmetry Issues:")
+        for item in issues["header_asymmetries"][:10]:
+            print(f"  • Page {item['page']:3d}: {item['issue']} ({item.get('text', item)})")
+        if len(issues["header_asymmetries"]) > 10:
+            print(f"  ... and {len(issues['header_asymmetries']) - 10} more entries.")
+
+    if not any(issues.values()):
+        print("\n✓ All pages verified with 0 layout, fallback-font, or header issues.")
     print("=" * 68)
-
-
-if __name__ == "__main__":
-    main()

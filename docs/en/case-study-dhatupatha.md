@@ -2,7 +2,7 @@
 
 > **Canonical ground truth, bilingual facing-page alignment pipeline, and hybrid Typst vector typesetting for 2,259 verbal roots across 410 book pages.**
 > 🔗 **Project Repository:** [github.com/birchville-org/dhatupatha](https://github.com/birchville-org/dhatupatha)  
-> 🌐 **Live QA Viewer:** [birchville-org.github.io/dhatupatha](https://birchville-org.github.io/dhatupatha/)
+> 🌐 **Live QA Viewer:** [docs.birchville.org/dhatupatha](https://docs.birchville.org/dhatupatha/)
 
 ---
 

@@ -2,15 +2,15 @@
 
 > **Automatisierte Buch-Digitalisierung mit Hybrid-OCR (Tesseract + Mistral AI), GSD-Pipeline & Perfect Sandwich-PDF Output.**
 > 
-> 🌐 **Zentrale Online-Dokumentation & Fallstudien (GitHub Pages):** [birchville-org.github.io/AlexandriaSandwich](https://birchville-org.github.io/AlexandriaSandwich/)
+> 🌐 **Zentrale Online-Dokumentation & Fallstudien:** [docs.birchville.org/AlexandriaSandwich](https://docs.birchville.org/AlexandriaSandwich/)
 
-[![GitHub Pages](https://img.shields.io/badge/docs-gh--pages-blue?logo=github)](https://birchville-org.github.io/AlexandriaSandwich/)
+[![GitHub Pages](https://img.shields.io/badge/docs-birchville.org-blue?logo=github)](https://docs.birchville.org/AlexandriaSandwich/)
 ![Build Status](https://img.shields.io/badge/docker-multi--arch-blue)
 ![Release](https://img.shields.io/badge/release-v1.9.0-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![Python](https://img.shields.io/badge/python-3.12-yellow)
 
-**AlexandriaSandwich** ist eine containergestützte Pipeline zur Archivierung und Digitalisierung historischer und moderner Bücher. Sie verwandelt rohe Buchscans in perfekte **1:1 Sandwich-PDFs** (visuelles Originalbild mit punktgenau hinterlegter, unsichtbarer Textebene), standardkonformes **TEI-P5 XML** für Langzeitarchive sowie typografisch neu gesetzte **Vektor-PDFs** via Typst.
+**AlexandriaSandwich** ist eine containergestützte Pipeline zur Archivierung und Digitalisierung historischer und moderner Bücher. Sie verwandelt rohe Buchscans in präzise **1:1 Sandwich-PDFs** (visuelles Originalbild mit punktgenau hinterlegter, unsichtbarer Textebene), standardkonformes **TEI-P5 XML** für Langzeitarchive sowie typografisch neu gesetzte **Vektor-PDFs** via Typst.
 
 ---
 

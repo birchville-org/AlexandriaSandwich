@@ -17,6 +17,19 @@ docker/n8n/data/
 .env.*
 !.env.example
 *.env
+*.pem
+*.key
+*.p12
+*.pfx
+*.token
+*.credentials
+credentials.json
+.credentials.json
+oauth_creds.json
+client_secrets*.json
+id_rsa*
+id_ed25519*
+secrets.json
 
 # Ansible Vault & Temporary Files
 *.retry
@@ -53,6 +66,7 @@ site/
 /scripts/test_mw_neusatz.py
 /templates/mw0012.typ
 /data/toc_kiparsky_*
+/tests/test_tantrasara_*
 
 # Agent review status & transient runbook signatures
 .agents/review-status.json

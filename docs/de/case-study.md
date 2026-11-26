@@ -3,7 +3,7 @@
 > **Verfahrens-Validierung der AlexandriaSandwich-Pipeline anhand von Otto von Böhtlingks Dreischrift-Werk (Devanāgarī, Antiqua, IAST) auf 478 Buchseiten.**
 > 
 > 🔗 **Editions-Repository & Downloads:** [github.com/birchville-org/boethlingk](https://github.com/birchville-org/boethlingk)  
-> 📖 **Editions-Dokumentation & Artefakte:** [Pāṇinis Grammatik (Böhtlingk 1887)](https://birchville-org.github.io/boethlingk/)
+> 📖 **Editions-Dokumentation & Artefakte:** [Pāṇinis Grammatik (Böhtlingk 1887)](https://docs.birchville.org/boethlingk/)
 
 ---
 
@@ -24,7 +24,7 @@ Das Werk vereint drei völlig disparate Schriftsysteme und Sprachen auf engstem 
 2. **Deutsch in historischer Antiqua:** Fachwissenschaftliche Übersetzung und grammatische Erläuterungen mit zeitspezifischer Typografie.
 3. **Wissenschaftliche Transliteration (IAST):** Lateinische Schrift mit zahlreichen kombinierten Diakritika (`ā`, `ī`, `ū`, `ṛ`, `ṝ`, `ḷ`, `ḹ`, `ṃ`, `ḥ`, `ṅ`, `ñ`, `ṭ`, `ḍ`, `ṇ`, `ś`, `ṣ`) sowie Akzentzeichen (Udātta, Svarita).
 
-Klassische lokale OCR-Engines (Tesseract, Kraken, ABBYY) scheitern an diesem gemischten Satzbild mit extrem hohen Fehlerraten oder Script-Verwechslungen.
+Klassische lokale OCR-Engines (Tesseract, Kraken, ABBYY) scheitern an diesem gemischten Satzbild mit sehr hohen Fehlerraten oder Script-Verwechslungen.
 
 ### 1.3 Das Digitalisierungsziel
 Ziel des Projekts ist die Erzeugung eines mehrschichtigen, archivfesten Digitalisats:

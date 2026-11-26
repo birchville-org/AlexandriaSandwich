@@ -3,7 +3,7 @@
 > **Pipeline validation of AlexandriaSandwich against Otto von Böhtlingk's three-script work (Devanāgarī, Antiqua, IAST) across 478 book pages.**
 > 
 > 🔗 **Edition Repository & Downloads:** [github.com/birchville-org/boethlingk](https://github.com/birchville-org/boethlingk)  
-> 📖 **Edition Documentation & Artifacts:** [Pāṇini's Grammar (Böhtlingk 1887)](https://birchville-org.github.io/boethlingk/en/)
+> 📖 **Edition Documentation & Artifacts:** [Pāṇini's Grammar (Böhtlingk 1887)](https://docs.birchville.org/boethlingk/en/)
 
 ---
 

@@ -1,5 +1,5 @@
 site_name: AlexandriaSandwich
-site_url: https://birchville-org.github.io/AlexandriaSandwich/
+site_url: https://docs.birchville.org/AlexandriaSandwich/
 site_author: AlexandriaSandwich Team
 site_description: Automatisierte Buch-Digitalisierung mit Hybrid-OCR, TEI-P5, Sandwich-PDF & Typst Neusatz.
 repo_url: https://github.com/birchville-org/AlexandriaSandwich
@@ -81,5 +81,8 @@ markdown_extensions:
       anchor_linenums: true
   - pymdownx.inlinehilite
   - pymdownx.snippets
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
   - tables
   - attr_list

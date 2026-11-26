@@ -2,7 +2,7 @@
 
 > **Kanonische Ground-Truth, bilinguale Facing-Page-Alignment-Pipeline und hybride Typst-Vektorneuedition für 2.259 Verbalwurzeln auf 410 Buchseiten.**
 > 🔗 **Projekt-Repository:** [github.com/birchville-org/dhatupatha](https://github.com/birchville-org/dhatupatha)  
-> 🌐 **Live QA-Viewer:** [birchville-org.github.io/dhatupatha](https://birchville-org.github.io/dhatupatha/)
+> 🌐 **Live QA-Viewer:** [docs.birchville.org/dhatupatha](https://docs.birchville.org/dhatupatha/)
 
 ---
 
@@ -10,7 +10,7 @@
 
 ### 1.1 Das Phänomen: „Digitalisiert aber ohne Layout“ vs. „Digitalisiert UND Original-Layout“
 Bei der initialen Digitalisierung des *Dhātu-Pāṭha* (Pāṇinīya-Wurzelverzeichnis) trat eine fundamentale Diskrepanz zutage:
-* Das Referenzprojekt **Otto von Böhtlingk (1887)** erzeugte ein Ergebnis mit voller Layouttreue und gestochen scharfem Satzbild („digitalisiert UND Original-Layout“).
+* Das Referenzprojekt **Otto von Böhtlingk (1887)** erzeugte ein Ergebnis mit voller Layouttreue und klarem Vektorsatz („digitalisiert UND Original-Layout“).
 * Der *Dhātu-Pāṭha* erschien nach einem rein OCR-gestützten Neusatzversuch unstrukturiert: Tabellarische Wurzelspalten brachen auseinander, Bedeutungen flossen in Absätze zusammen („digitalisiert, aber ohne Layout“).
 
 Die Klärung der Ursachen und die Übertragung des *Böhtlingk-Standards* auf den *Dhātu-Pāṭha* führten zu zentralen architektonischen Erkenntnissen für die gesamte AlexandriaSandwich-Pipeline.

@@ -12,12 +12,21 @@ import subprocess
 import sys
 import time
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Optional, Sequence
 
 try:
     import pymupdf
 except ImportError:
     import fitz as pymupdf
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+
+try:
+    from scripts.font_preflight import verify_required_fonts
+    from scripts.verify_page_parity import extract_body_text_and_spans
+except ImportError:
+    from font_preflight import verify_required_fonts
+    from verify_page_parity import extract_body_text_and_spans
 
 
 # Standard 6-tier typographic ladder
@@ -50,6 +59,12 @@ class AdaptiveTypesetSolver:
         page_num_key: str = "page_num",
         items_key: str = "sutras",
         ref_checker: Optional[Callable[[Dict[str, Any], str], bool]] = None,
+        root_dir: Optional[Path] = None,
+        font_path: Optional[Path] = None,
+        header_y_limit: float = 45.0,
+        ref_min_x: Optional[float] = None,
+        check_fonts: bool = True,
+        required_fonts: Optional[Sequence[str]] = None,
     ):
         self.pages_data = pages_data
         self.typst_file = Path(typst_file)
@@ -59,15 +74,24 @@ class AdaptiveTypesetSolver:
         self.page_num_key = page_num_key
         self.items_key = items_key
         self.ref_checker = ref_checker or self._default_ref_checker
+        self._custom_ref_checker = ref_checker is not None
+        self.root_dir = Path(root_dir) if root_dir is not None else REPO_ROOT
+        self.font_path = Path(font_path) if font_path is not None else None
+        self.header_y_limit = header_y_limit
+        self.ref_min_x = ref_min_x
+        self.check_fonts = check_fonts
+        self.required_fonts = tuple(required_fonts) if required_fonts else ("STIX Two Text", "Noto Serif Devanagari")
+
+    @staticmethod
+    def _extract_ref_str(item: Dict[str, Any]) -> str:
+        if "adhyaya" in item and "pada" in item and "sutra_num" in item:
+            return f"{item['adhyaya']}, {item['pada']}, {item['sutra_num']}."
+        return str(item.get("ref", ""))
 
     @staticmethod
     def _default_ref_checker(item: Dict[str, Any], page_text: str) -> bool:
-        # Check standard ref pattern e.g. "1, 1, 1." or "ref" string
-        if "adhyaya" in item and "pada" in item and "sutra_num" in item:
-            ref_str = f"{item['adhyaya']}, {item['pada']}, {item['sutra_num']}."
-            return ref_str in page_text
-        ref = item.get("ref", "")
-        return ref in page_text if ref else True
+        ref_str = AdaptiveTypesetSolver._extract_ref_str(item)
+        return ref_str in page_text if ref_str else True
 
     def find_first_overflow(self) -> Optional[int]:
         doc = pymupdf.open(str(self.output_pdf))
@@ -80,9 +104,18 @@ class AdaptiveTypesetSolver:
                 doc.close()
                 return orig_p
 
-            page_text = doc[pdf_idx].get_text()
+            body_text, span_tokens = extract_body_text_and_spans(
+                doc[pdf_idx],
+                header_y_limit=self.header_y_limit,
+                min_x=self.ref_min_x,
+            )
             for item in p_info.get(self.items_key, []):
-                if not self.ref_checker(item, page_text):
+                if not self._custom_ref_checker and self.ref_min_x is not None:
+                    ref_str = self._extract_ref_str(item)
+                    if ref_str and ref_str not in span_tokens:
+                        doc.close()
+                        return orig_p
+                elif not self.ref_checker(item, body_text):
                     doc.close()
                     return orig_p
 
@@ -90,6 +123,9 @@ class AdaptiveTypesetSolver:
         return None
 
     def solve(self, data_json_path: Path, max_iterations: int = 50) -> Dict[str, Dict[str, Any]]:
+        if self.check_fonts:
+            verify_required_fonts(required_fonts=self.required_fonts, font_path=self.font_path)
+
         iteration = 0
         while iteration < max_iterations:
             iteration += 1
@@ -98,11 +134,12 @@ class AdaptiveTypesetSolver:
             with open(data_json_path, "w", encoding="utf-8") as f:
                 json.dump(self.pages_data, f, ensure_ascii=False, indent=2)
 
-            res = subprocess.run(
-                ["typst", "compile", "--root", ".", str(self.typst_file), str(self.output_pdf)],
-                capture_output=True,
-                text=True,
-            )
+            cmd = ["typst", "compile", "--root", str(self.root_dir)]
+            if self.font_path is not None and self.font_path.is_dir():
+                cmd.extend(["--font-path", str(self.font_path)])
+            cmd.extend([str(self.typst_file), str(self.output_pdf)])
+
+            res = subprocess.run(cmd, capture_output=True, text=True)
             if res.returncode != 0:
                 print(f"Typst compile error: {res.stderr}", file=sys.stderr)
                 sys.exit(res.returncode)
@@ -134,12 +171,26 @@ def main() -> None:
     parser.add_argument("--typst", type=Path, required=True, help="Path to Typst source file")
     parser.add_argument("--output", type=Path, required=True, help="Target PDF path")
     parser.add_argument("--profile-out", type=Path, default=Path("data/calibrated_profiles.json"), help="Output calibrated profile JSON")
+    parser.add_argument("--root", type=Path, default=None, help="Typst project root (defaults to repository root)")
+    parser.add_argument("--font-path", type=Path, default=None, help="Optional directory containing bundled TTF/OTF fonts")
+    parser.add_argument("--header-y-limit", type=float, default=45.0, help="Exclude spans with y0 < header-y-limit")
+    parser.add_argument("--ref-min-x", type=float, default=None, help="Restrict reference lookup to outer margin x0 >= ref-min-x")
+    parser.add_argument("--skip-font-check", action="store_true", help="Skip preflight Typst font check")
     args = parser.parse_args()
 
     with open(args.data, encoding="utf-8") as f:
         pages = json.load(f)
 
-    solver = AdaptiveTypesetSolver(pages, args.typst, args.output)
+    solver = AdaptiveTypesetSolver(
+        pages,
+        args.typst,
+        args.output,
+        root_dir=args.root,
+        font_path=args.font_path,
+        header_y_limit=args.header_y_limit,
+        ref_min_x=args.ref_min_x,
+        check_fonts=not args.skip_font_check,
+    )
     calibrated = solver.solve(args.data)
 
     args.profile_out.parent.mkdir(parents=True, exist_ok=True)

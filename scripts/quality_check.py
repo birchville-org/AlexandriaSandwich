@@ -179,53 +179,76 @@ def extract_text_from_hocr(text: str) -> str:
 
 def audit_unicode_scripts(
     text: str,
-    allowed_langs: str,
+    allowed_langs: str = "deu+eng",
 ) -> Tuple[bool, List[Dict[str, Any]]]:
     """
-    Audit text for disallowed/hallucinated Unicode scripts based on configured languages.
-    Permitted by default: Latin (with IAST diacritics), Common/Inherited punctuation, digits.
-    - If 'san', 'hin', 'mar' in allowed_langs: Devanagari allowed.
-    - If 'grc', 'ell' in allowed_langs: Greek allowed.
-    - If 'heb' in allowed_langs: Hebrew allowed.
-    - If 'ara' in allowed_langs: Arabic allowed.
-    - If 'rus', 'cyr' in allowed_langs: Cyrillic allowed.
-    - If 'chi', 'jpn', 'kor', 'cjk' in allowed_langs: CJK allowed.
+    Audit text using a positive Unicode category (L*, M*, N*) script whitelist derived from allowed_langs.
+    Permitted by default: Latin (incl. IAST), Combining/Modifier marks, and standard numerals.
+    Extends letter/mark and numeral prefixes based on language codes in allowed_langs.
     """
     lang_set = set(re.split(r"[+_, -]+", allowed_langs.lower()))
 
-    allow_devanagari = bool(lang_set.intersection({"san", "hin", "mar", "sanskrit", "hindi"}))
-    allow_greek = bool(lang_set.intersection({"grc", "ell", "greek"}))
-    allow_hebrew = bool(lang_set.intersection({"heb", "hebrew"}))
-    allow_arabic = bool(lang_set.intersection({"ara", "arabic"}))
-    allow_cyrillic = bool(lang_set.intersection({"rus", "ukr", "cyr", "cyrillic"}))
-    allow_cjk = bool(lang_set.intersection({"chi_sim", "chi_tra", "jpn", "kor", "cjk"}))
+    letter_prefixes: List[str] = ["LATIN", "COMBINING", "MODIFIER"]
+    number_prefixes: List[str] = ["DIGIT", "SUPERSCRIPT", "SUBSCRIPT", "VULGAR", "ROMAN"]
 
-    disallowed_prefixes: List[str] = []
-    if not allow_hebrew:
-        disallowed_prefixes.append("HEBREW")
-    if not allow_devanagari:
-        disallowed_prefixes.append("DEVANAGARI")
-    if not allow_greek:
-        disallowed_prefixes.append("GREEK")
-    if not allow_arabic:
-        disallowed_prefixes.append("ARABIC")
-    if not allow_cyrillic:
-        disallowed_prefixes.append("CYRILLIC")
-    if not allow_cjk:
-        disallowed_prefixes.extend(["CJK", "HIRAGANA", "KATAKANA", "HANGUL"])
-    if "tel" not in lang_set:
-        disallowed_prefixes.append("TELUGU")
+    if lang_set.intersection({"san", "hin", "mar", "nep", "sanskrit", "hindi"}):
+        letter_prefixes.extend(["DEVANAGARI", "VEDIC"])
+        number_prefixes.append("DEVANAGARI")
+    if lang_set.intersection({"grc", "ell", "gre", "greek"}):
+        letter_prefixes.extend(["GREEK", "COPTIC"])
+    if lang_set.intersection({"heb", "hebrew"}):
+        letter_prefixes.append("HEBREW")
+    if lang_set.intersection({"ara", "arabic", "fas", "urd"}):
+        letter_prefixes.append("ARABIC")
+        number_prefixes.extend(["ARABIC", "EXTENDED ARABIC"])
+    if lang_set.intersection({"rus", "ukr", "bel", "bul", "srp", "cyr", "cyrillic"}):
+        letter_prefixes.append("CYRILLIC")
+    if lang_set.intersection({"chi", "chi_sim", "chi_tra", "zho", "jpn", "kor", "cjk"}):
+        letter_prefixes.extend([
+            "CJK", "HIRAGANA", "KATAKANA", "HANGUL",
+            "BOPOMOFO", "IDEOGRAPHIC", "HALFWIDTH", "FULLWIDTH",
+        ])
+        number_prefixes.extend(["CJK", "IDEOGRAPHIC", "FULLWIDTH"])
+    if lang_set.intersection({"tel", "telugu"}):
+        letter_prefixes.append("TELUGU")
+        number_prefixes.append("TELUGU")
+    if lang_set.intersection({"tam", "tamil"}):
+        letter_prefixes.append("TAMIL")
+        number_prefixes.append("TAMIL")
+    if lang_set.intersection({"ben", "bengali"}):
+        letter_prefixes.append("BENGALI")
+        number_prefixes.append("BENGALI")
+    if lang_set.intersection({"mal", "malayalam"}):
+        letter_prefixes.append("MALAYALAM")
+        number_prefixes.append("MALAYALAM")
+    if lang_set.intersection({"kan", "kannada"}):
+        letter_prefixes.append("KANNADA")
+        number_prefixes.append("KANNADA")
+    if lang_set.intersection({"tib", "bod", "tibetan"}):
+        letter_prefixes.append("TIBETAN")
+        number_prefixes.append("TIBETAN")
+
+    letter_tuple = tuple(letter_prefixes)
+    number_tuple = tuple(number_prefixes)
 
     violations: Dict[str, Dict[str, Any]] = {}
     for ch in text:
-        name = unicodedata.name(ch, "UNKNOWN")
-        for dis in disallowed_prefixes:
-            if dis in name:
-                if dis not in violations:
-                    violations[dis] = {"script": dis, "count": 0, "sample_chars": []}
-                violations[dis]["count"] += 1
-                if ch not in violations[dis]["sample_chars"]:
-                    violations[dis]["sample_chars"].append(ch)
+        cat = unicodedata.category(ch)
+        if not cat or cat[0] not in ("L", "M", "N"):
+            continue
+        name = unicodedata.name(ch, f"UNNAMED_{ord(ch):04X}")
+        allowed = (
+            name.startswith(letter_tuple)
+            if cat[0] in ("L", "M")
+            else name.startswith(number_tuple)
+        )
+        if not allowed:
+            script_key = "CJK" if name.startswith("CJK") else name.split()[0]
+            if script_key not in violations:
+                violations[script_key] = {"script": script_key, "count": 0, "sample_chars": []}
+            violations[script_key]["count"] += 1
+            if ch not in violations[script_key]["sample_chars"]:
+                violations[script_key]["sample_chars"].append(ch)
 
     is_clean = len(violations) == 0
     return is_clean, list(violations.values())
