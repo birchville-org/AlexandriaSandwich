@@ -48,6 +48,7 @@ def audit_pdf_layout(
     collision_pages: List[Dict[str, Any]] = []
     narrow_pages: List[Dict[str, Any]] = []
     extreme_font_pages: List[Dict[str, Any]] = []
+    header_asymmetry_pages: List[Dict[str, Any]] = []
 
     for pno in range(total_pages):
         page = doc[pno]
@@ -124,9 +125,36 @@ def audit_pdf_layout(
                         "words_count": len(words),
                     })
 
+        # 4. Header Symmetry Check: detect unmotivated italic/asymmetric running headers
+        header_spans = []
+        page_dict = page.get_text("dict")
+        for b in page_dict.get("blocks", []):
+            for l in b.get("lines", []):
+                for s in l.get("spans", []):
+                    if s["bbox"][1] < 45.0 and s.get("text", "").strip():
+                        header_spans.append(s)
+
+        for s in header_spans:
+            txt = s.get("text", "")
+            flags = s.get("flags", 0)
+            is_italic = bool(flags & 2)
+            if is_italic and p_num % 2 == 1 and len(txt) > 3 and not txt.isdigit():
+                header_asymmetry_pages.append({
+                    "page": p_num,
+                    "text": txt,
+                    "font": s.get("font", ""),
+                    "flags": flags,
+                    "issue": "italic_header_detected",
+                })
+
     doc.close()
 
-    faulty_pages_set = {p["page"] for p in collision_pages} | {p["page"] for p in narrow_pages} | {p["page"] for p in extreme_font_pages}
+    faulty_pages_set = (
+        {p["page"] for p in collision_pages}
+        | {p["page"] for p in narrow_pages}
+        | {p["page"] for p in extreme_font_pages}
+        | {p["page"] for p in header_asymmetry_pages}
+    )
     clean_pages_count = total_pages - len(faulty_pages_set)
     quality_score = round(clean_pages_count / total_pages * 100, 2) if total_pages > 0 else 100.0
 
@@ -142,10 +170,12 @@ def audit_pdf_layout(
         "collisions_count": len(collision_pages),
         "narrow_columns_count": len(narrow_pages),
         "extreme_font_count": len(extreme_font_pages),
+        "header_asymmetries_count": len(header_asymmetry_pages),
         "issues": {
             "collisions": collision_pages,
             "narrow_columns": narrow_pages,
             "extreme_font": extreme_font_pages,
+            "header_asymmetries": header_asymmetry_pages,
         }
     }
 
