@@ -50,7 +50,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const raw = $json.stdout || $json.data || '';\nlet report = null;\ntry {\n  const text = typeof raw === 'string' ? raw : JSON.stringify(raw);\n  const m = text.match(/\\{[\\s\\S]*\"job\"\\s*:[\\s\\S]*\\}/);\n  if (m) {\n    report = JSON.parse(m[0]);\n  } else {\n    const start = text.indexOf('{');\n    const end = text.lastIndexOf('}');\n    if (start >= 0 && end > start) report = JSON.parse(text.slice(start, end + 1));\n  }\n} catch (e) {\n  report = { parse_error: String(e), raw };\n}\nconst prep = $('Build docker exec command').item.json;\nconst ok = !!(report && !report.parse_error && !report.error);\nreturn [{\n  json: {\n    ok,\n    job: prep.job,\n    command: prep.command,\n    report,\n    exitCode: $json.exitCode ?? null\n  }\n}];"
+        "jsCode": "const raw = $json.stdout || $json.data || '';\nlet report = null;\ntry {\n  const text = typeof raw === 'string' ? raw : JSON.stringify(raw);\n  const m = text.match(/\\{[\\s\\S]*\"job\"\\s*:[\\s\\S]*\\}/);\n  if (m) {\n    report = JSON.parse(m[0]);\n  } else {\n    const start = text.indexOf('{');\n    const end = text.lastIndexOf('}');\n    if (start >= 0 && end > start) report = JSON.parse(text.slice(start, end + 1));\n  }\n} catch (e) {\n  report = { parse_error: String(e), raw };\n}\nconst prep = $('Build docker exec command').item.json;\nconst ok = !!(report && !report.parse_error && !report.error);\nconst hasQuarantine = !!(report && (report.quarantine_count > 0 || (report.quarantine && report.quarantine.length > 0)));\nreturn [{\n  json: {\n    ok,\n    job: prep.job,\n    command: prep.command,\n    report,\n    needs_hitl: hasQuarantine,\n    exitCode: $json.exitCode ?? null\n  }\n}];"
       },
       "id": "parse-report",
       "name": "Parse pipeline report",
@@ -63,24 +63,74 @@
     },
     {
       "parameters": {
-        "options": {},
-        "respondWith": "json",
-        "responseBody": "={{ $json }}"
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.needs_hitl }}",
+              "value2": true
+            }
+          ]
+        }
       },
-      "id": "respond",
-      "name": "Respond to Webhook",
-      "type": "n8n-nodes-base.respondToWebhook",
-      "typeVersion": 1.1,
+      "id": "if-hitl-required",
+      "name": "Check HITL / Quarantine",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
       "position": [
-        1240,
+        1220,
         300
       ]
     },
     {
       "parameters": {
-        "content": "## AlexandriaSandwich OCR\n\nPOST webhook path: `alexandria/ocr`\n\n```json\n{\n  \"job\": \"book-001\",\n  \"pull\": false,\n  \"push\": false,\n  \"lang\": \"deu+eng\",\n  \"threshold\": 85,\n  \"limit\": 0,\n  \"no_mistral\": false\n}\n```\n\nRuns on alex.local: n8n \u2192 n8n_run_job.sh \u2192 docker exec alexandria_worker run_pipeline.sh\n",
-        "height": 480,
-        "width": 420
+        "options": {},
+        "respondWith": "json",
+        "responseBody": "={{ { status: 'AWAITING_HUMAN_REVIEW', job: $json.job, report: $json.report, review_url: 'https://alex.birchville.org/review/' + $json.job } }}"
+      },
+      "id": "respond-hitl",
+      "name": "Notify HITL Needed",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1460,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "resume": "webhook",
+        "webhookId": "alexandria-hitl-resume",
+        "path": "alexandria/hitl-resume"
+      },
+      "id": "wait-hitl",
+      "name": "Wait for Human Review Webhook",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1700,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "options": {},
+        "respondWith": "json",
+        "responseBody": "={{ $json }}"
+      },
+      "id": "respond-ok",
+      "name": "Respond Completed",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1460,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## AlexandriaSandwich OCR Pipeline with Human-in-the-Loop\n\nPOST webhook path: `alexandria/ocr`\n\n```json\n{\n  \"job\": \"book-001\",\n  \"pull\": false,\n  \"push\": false,\n  \"lang\": \"deu+eng\",\n  \"threshold\": 85,\n  \"limit\": 0,\n  \"no_mistral\": false\n}\n```\n\n- If `needs_hitl === true` (OCR foreign scripts or corruption in quarantine):\n  Yields status `AWAITING_HUMAN_REVIEW` and waits for resume webhook at `alexandria/hitl-resume`.\n- Otherwise: yields status `COMPLETED` immediately.",
+        "height": 500,
+        "width": 460
       },
       "id": "sticky-docs",
       "name": "API docs",
@@ -130,7 +180,36 @@
       "main": [
         [
           {
-            "node": "Respond to Webhook",
+            "node": "Check HITL / Quarantine",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check HITL / Quarantine": {
+      "main": [
+        [
+          {
+            "node": "Notify HITL Needed",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond Completed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notify HITL Needed": {
+      "main": [
+        [
+          {
+            "node": "Wait for Human Review Webhook",
             "type": "main",
             "index": 0
           }
@@ -148,9 +227,6 @@
   "tags": [
     {
       "name": "alexandria"
-    },
-    {
-      "name": "ocr"
     }
   ]
 }
