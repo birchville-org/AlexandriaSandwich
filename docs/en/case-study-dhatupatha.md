@@ -170,7 +170,7 @@ fi
 
 ## 5. Validation & Results
 
-| Feature | Raw OCR Typesetting (Initial) | AlexandriaSandwich Böhtlingk Standard (v1.7.0 Pipeline) |
+| Feature | Raw OCR Typesetting (Initial) | AlexandriaSandwich Böhtlingk Standard |
 | :--- | :--- | :--- |
 | **Facsimile Layer** | Missing or misaligned | **Content-Aware Perfect Sandwich** (`Dhatu-patha.perfect_sandwich.pdf`, 94 MB, 410 pages cleared of gutter shadows) |
 | **Layout Profiling** | Rigid fixed dimensions | **Dynamic 2D Measurement** (`layout.profile.json`, asymmetric gutter `60.1pt / 53.2pt`) |

@@ -135,7 +135,7 @@ Alle 8 Adhyāyas und die einleitenden Śiva-Sūtras wurden 1:1 gegen die kanonis
 
 ---
 
-## 5. Das Sandwich-PDF-Verfahren in AlexandriaSandwich (v1.7.0 Pipeline)
+## 5. Das Sandwich-PDF-Verfahren in AlexandriaSandwich
 
 Das fertige Sandwich-PDF und die Neuedition wurden über die AlexandriaSandwich-Maschinerie assembliert:
 * **Bereinigtes Faksimile (Content-Aware Perfect Sandwich):** `data/output/boehtlingk1887.perfect_sandwich.pdf` (248,85 MB, 478 Seiten)

@@ -184,12 +184,10 @@ graph TD
 
 ---
 
-## 4. Release-Assoziation & Künftige Fortschritte
+## 4. Release-Historie & Aktuelle Version
 
-- **Release v1.4.0 (Minor Release)**:
-  - Erstmalige Verankerung des strengen 1:1 Vektor-Neusatzes (`build_macdonell_full_1to1.py`) über das gesamte Werk (520 Seiten) als regulärer Pipeline-Bestandteil.
-  - Verbindliches **TOC-Outline-Quality-Gate**: Automatisierte Prüfung aller PDFs auf Lesezeichenbäume, Generierung/Injektion inklusive echter Page-Labels (i–xii, 1–508) und Bereitstellung editierbarer `.toc.txt`-Dateien zur manuellen Korrektur.
-  - Einführung des tabularen Clarendon-Punktrasters und historischer Mediäval-Kapitälchen.
-  - Etablierung des standardisierten Artefakt-Inventars und der CIP-Dokumentation.
-- **Künftige Zyklen**:
-  - Künftige Optimierungen an Bounding-Box-Ausrichtung, automatischen Tabellenlayouts und TEI-Anreicherungen werden kontinuierlich in dieser Matrix fortgeschrieben.
+- **Historischer Meilenstein (ab `v1.4.0`):**
+  - Verankerung des strengen 1:1-Vektor-Neusatzes als regulärer Pipeline-Bestandteil.
+  - Verbindliches **TOC-Outline-Quality-Gate**: Prüfung auf Lesezeichenbäume, Page-Labels (i–xii, 1–508) und `.toc.txt`-Export.
+  - Einführung des tabularen Clarendon-Punktrasters, historischer Mediäval-Kapitälchen und des standardisierten Artefakt-Inventars.
+- **Aktuelle Releases:** Die jeweils aktuelle Versionsnummer und alle nachfolgenden Pipeline-Erweiterungen sind im [CHANGELOG.md](https://github.com/birchville-org/AlexandriaSandwich/blob/main/CHANGELOG.md) sowie unter [GitHub Releases](https://github.com/birchville-org/AlexandriaSandwich/releases) hinterlegt.

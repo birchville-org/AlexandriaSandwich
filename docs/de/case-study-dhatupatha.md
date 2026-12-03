@@ -170,7 +170,7 @@ fi
 
 ## 5. Validierung & Ergebnisse
 
-| Eigenschaft | Roher OCR-Neusatz (initial) | AlexandriaSandwich Böhtlingk-Standard (v1.7.0 Pipeline) |
+| Eigenschaft | Roher OCR-Neusatz (initial) | AlexandriaSandwich Böhtlingk-Standard |
 | :--- | :--- | :--- |
 | **Faksimile-Ebene** | Fehlend oder ungenau | **Content-Aware Perfect Sandwich** (`Dhatu-patha.perfect_sandwich.pdf`, 94 MB, 410 Seiten ohne Falz- und Randartefakte) |
 | **Layout-Profilierung** | Starres Festmaß | **Dynamische 2D-Vermessung** (`layout.profile.json`, asymmetrischer Bundsteg `60.1pt / 53.2pt`) |

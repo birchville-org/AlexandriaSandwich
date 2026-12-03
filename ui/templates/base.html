@@ -13,12 +13,13 @@
     })();
   </script>
   <title>{% block title %}{{ site_name }} — Dual-Layer Digital Preservation{% endblock %}</title>
-  <link rel="stylesheet" href="/static/style.css?v=20261012_bv_portal">
+  <link rel="stylesheet" href="/static/style.css?v=20261203_header_v2">
   <link rel="icon" type="image/png" href="{{ brand_logo }}">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220%200%20100%20100%22><text y=%22.9em%22 font-size=%2290%22>🥪</text></svg>">
   {% block head %}{% endblock %}
 </head>
 <body>
+  {% set current_path = request.url.path if request else '' %}
   <!-- Header / Navigation -->
   <header class="site-header">
     <a href="/" class="brand-container">
@@ -26,49 +27,48 @@
       <div class="brand-title">Alexandria<span>Sandwich</span></div>
     </a>
 
-    <nav>
+    <nav class="site-nav" aria-label="Hauptnavigation">
       <ul class="nav-links">
-        <li><a href="/" class="nav-link">Übersicht</a></li>
-        <li><a href="/toc" class="nav-link">📑 TOC Studio</a></li>
-        <li><a href="/upload" class="nav-link">📤 Scan-Digitalisierung</a></li>
-        <li><a href="/dashboard" class="nav-link">Job-Dashboard</a></li>
-        <li><a href="/status" class="nav-link">System-Status</a></li>
-        <li><a href="https://docs.birchville.org/AlexandriaSandwich/" target="_blank" class="nav-link">📖 Handbuch ↗</a></li>
-        {% if show_project_links %}
-        <li><a href="https://docs.birchville.org/brhadaranyaka/" target="_blank" class="nav-link">BĀU I.4 ↗</a></li>
-        <li><a href="https://docs.birchville.org/boethlingk/" target="_blank" class="nav-link">Böhtlingk 1889 ↗</a></li>
-        {% endif %}
+        <li><a href="/" class="nav-link{% if current_path == '/' %} active{% endif %}">Übersicht</a></li>
+        <li><a href="/dashboard" class="nav-link{% if current_path.startswith('/dashboard') or current_path.startswith('/jobs') %} active{% endif %}">Jobs</a></li>
+        <li><a href="/toc" class="nav-link{% if current_path.startswith('/toc') %} active{% endif %}">TOC Studio</a></li>
       </ul>
     </nav>
 
     <div class="nav-actions">
-      <a href="/status" class="status-indicator-badge" title="System-Status anzeigen">
+      <a href="/upload" class="btn btn-primary btn-sm{% if current_path.startswith('/upload') %} is-active{% endif %}" title="Buchscans hochladen &amp; OCR starten">Scan-Upload</a>
+      <a href="/status" class="status-indicator-badge{% if current_path.startswith('/status') %} active{% endif %}" title="System-Status anzeigen">
         <span class="status-dot"></span> Status
       </a>
-      <a href="/toc" class="btn btn-secondary btn-sm" title="PDF Inhaltsverzeichnis & Outlines einbetten (Kostenfrei & Lokal)">
-        <span>📑</span> TOC Studio
-      </a>
-      <a href="/upload" class="btn btn-primary btn-sm" title="Buchscans hochladen & OCR starten">
-        <span>📤</span> Scan-Upload
-      </a>
       {% if current_user and current_user.is_authenticated and (auth_login_url or current_user.user != "admin") %}
-      <span class="badge badge-gold" title="Angemeldet via Authelia 2FA: {{ current_user.email or current_user.user }}" style="display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.3rem 0.65rem;">
-        <span>👤</span> <strong>{{ current_user.name }}</strong>{% if current_user.is_admin %} <span style="font-size: 0.72rem; opacity: 0.85;">(Admin)</span>{% endif %}
-      </span>
-      {% if auth_login_url %}
-      <a href="/logout" class="btn btn-secondary btn-sm" title="Von 2FA-Sitzung abmelden">
-        <span>↪</span> Logout
-      </a>
-      {% endif %}
+      <details class="user-menu">
+        <summary class="user-menu-trigger" title="Angemeldet via Authelia 2FA: {{ current_user.email or current_user.user }}">
+          <strong>{{ current_user.name }}</strong>{% if current_user.is_admin %}<span class="user-role">Admin</span>{% endif %}<span class="caret" aria-hidden="true">▾</span>
+        </summary>
+        <div class="user-menu-panel">
+          <div class="user-menu-meta">{{ current_user.email or current_user.user }}</div>
+          {% if auth_login_url %}
+          <a href="/logout" class="user-menu-item">Logout</a>
+          {% endif %}
+        </div>
+      </details>
       {% elif auth_login_url %}
-      <a href="/login" class="btn btn-secondary btn-sm" title="Mit 2FA anmelden">
-        <span>🔐</span> 2FA Login
-      </a>
+      <a href="/login" class="btn btn-secondary btn-sm" title="Mit 2FA anmelden">Login</a>
       {% endif %}
       <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Zwischen heller und dunkler Ansicht wechseln" title="Zwischen heller und dunkler Ansicht wechseln">
         <span class="icon-light" aria-hidden="true">☾</span>
         <span class="icon-dark" aria-hidden="true">☀</span>
       </button>
+      <details class="mobile-nav">
+        <summary class="mobile-nav-trigger" aria-label="Menü öffnen">☰</summary>
+        <div class="mobile-nav-panel">
+          <a href="/" class="mobile-nav-item{% if current_path == '/' %} active{% endif %}">Übersicht</a>
+          <a href="/dashboard" class="mobile-nav-item{% if current_path.startswith('/dashboard') or current_path.startswith('/jobs') %} active{% endif %}">Jobs</a>
+          <a href="/toc" class="mobile-nav-item{% if current_path.startswith('/toc') %} active{% endif %}">TOC Studio</a>
+          <a href="/upload" class="mobile-nav-item{% if current_path.startswith('/upload') %} active{% endif %}">Scan-Upload</a>
+          <a href="/status" class="mobile-nav-item{% if current_path.startswith('/status') %} active{% endif %}">System-Status</a>
+        </div>
+      </details>
     </div>
   </header>
 
@@ -81,15 +81,19 @@
   <footer class="site-footer">
     <div style="max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
       <div>
-        <strong>{{ site_name }}</strong> &middot; Scholarly Digital Preservation & Hybrid OCR Pipeline
+        <strong>{{ site_name }}</strong> &middot; Scholarly Digital Preservation &amp; Hybrid OCR Pipeline
       </div>
-      <div style="display: flex; gap: 1.5rem;">
-        <a href="/health">System-Status</a>
-        <a href="https://docs.birchville.org/AlexandriaSandwich/" target="_blank">Handbuch &amp; Dokumentation ↗</a>
+      <div class="footer-links">
+        <a href="/status">System-Status</a>
+        <a href="https://docs.birchville.org/AlexandriaSandwich/" target="_blank" rel="noopener">Handbuch ↗</a>
+        {% if show_project_links %}
+        <a href="https://docs.birchville.org/brhadaranyaka/" target="_blank" rel="noopener">BĀU I.4 ↗</a>
+        <a href="https://docs.birchville.org/boethlingk/" target="_blank" rel="noopener">Böhtlingk 1889 ↗</a>
+        {% endif %}
         {% if auth_login_url %}
         <a href="{{ auth_login_url }}">SSO Login</a>
         {% endif %}
-        <a href="https://github.com/birchville-org/AlexandriaSandwich" target="_blank">GitHub</a>
+        <a href="https://github.com/birchville-org/AlexandriaSandwich" target="_blank" rel="noopener">GitHub</a>
       </div>
     </div>
   </footer>
@@ -99,6 +103,11 @@
     document.getElementById('theme-toggle')?.addEventListener('click', function() {
       var dark = document.documentElement.classList.toggle('dark');
       try { localStorage.setItem('bv-theme', dark ? 'dark' : 'light'); } catch (e) {}
+    });
+    document.addEventListener('click', function(ev) {
+      document.querySelectorAll('details.user-menu[open], details.mobile-nav[open]').forEach(function(el) {
+        if (!el.contains(ev.target)) el.removeAttribute('open');
+      });
     });
   </script>
 </body>

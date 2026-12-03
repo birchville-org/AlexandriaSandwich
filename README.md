@@ -6,7 +6,7 @@
 
 [![GitHub Pages](https://img.shields.io/badge/docs-birchville.org-blue?logo=github)](https://docs.birchville.org/AlexandriaSandwich/)
 ![Build Status](https://img.shields.io/badge/docker-multi--arch-blue)
-![Release](https://img.shields.io/badge/release-v1.9.0-blue)
+[![Release](https://img.shields.io/github/v/release/birchville-org/AlexandriaSandwich?color=blue)](https://github.com/birchville-org/AlexandriaSandwich/releases/latest)
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![Python](https://img.shields.io/badge/python-3.12-yellow)
 

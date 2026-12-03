@@ -2,6 +2,16 @@
 
 Alle wesentlichen Änderungen an diesem Projekt werden in dieser Datei dokumentiert.
 
+## [1.11.1] - 2026-12-03
+
+### Changed
+- **Portal-Header & Footer (`ui/templates/base.html`, `ui/static/style.css`):**
+  - Kopfzeile auf ein einzeiliges 3-Zonen-Layout ohne doppelte Links und ohne Emojis in Text-Links umgebaut (links Brand, mittig `Übersicht`, `Jobs` und `TOC Studio` mit aktiver Unterstreichung, rechts `Scan-Upload`, Status-Badge, kompaktes Benutzer-Dropdown, Theme-Toggle und responsives Mobile-Menü unter 900 px).
+  - Externe Dokumentations- und Editionslinks (`Handbuch ↗`, `BĀU I.4 ↗`, `Böhtlingk 1889 ↗`) in den Footer verlagert.
+- **Dokumentation & Versionsangaben (`README.md`, `docs/`):**
+  - Statisches Release-Badge in `README.md` auf dynamisches GitHub-Release-Badge umgestellt.
+  - Veraltete `(v1.7.0 Pipeline)`-Zusätze in den Fallstudien (`case-study.md`, `case-study-dhatupatha.md`) entfernt und Abschnitt 4 in `PIPELINE_ARTIFACTS.md` (DE/EN) auf `CHANGELOG.md` sowie GitHub Releases ausgerichtet.
+
 ## [1.11.0] - 2026-12-03
 
 ### Added

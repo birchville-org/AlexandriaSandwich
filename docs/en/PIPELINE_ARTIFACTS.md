@@ -184,12 +184,10 @@ graph TD
 
 ---
 
-## 4. Release Association & Future Progress
+## 4. Release History & Current Version
 
-- **Release v1.4.0 (Minor Release)**:
-  - Integration of strict 1:1 page-fidelity digital typesetting (`build_macdonell_full_1to1.py`) across the complete 520-page volume.
-  - Mandatory **TOC Outline Quality Gate**: Automated auditing of all generated PDFs for outline bookmarks, injection of authentic page labels (i–xii, 1–508), and generation of human-editable `.toc.txt` files.
-  - Implementation of right-anchored tabular Clarendon leader dots and Mediæval Small Capitals.
-  - Formalization of this artifact catalog and quality matrix.
-- **Future Cycles**:
-  - Subsequent improvements in bounding-box alignment, automated table restructuring, and TEI linguistic tagging will be documented incrementally in this matrix.
+- **Historical Baseline (since `v1.4.0`):**
+  - Integration of strict 1:1 page-fidelity digital typesetting as a regular pipeline stage.
+  - Mandatory **TOC Outline Quality Gate**: Automated auditing for outline bookmarks, native page labels (i–xii, 1–508), and editable `.toc.txt` export.
+  - Implementation of right-anchored tabular Clarendon leader dots, Mediæval Small Capitals, and the standardized artifact catalog.
+- **Current Releases:** For the current release version and all subsequent pipeline updates, see [CHANGELOG.md](https://github.com/birchville-org/AlexandriaSandwich/blob/main/CHANGELOG.md) and [GitHub Releases](https://github.com/birchville-org/AlexandriaSandwich/releases).

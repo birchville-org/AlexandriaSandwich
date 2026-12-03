@@ -134,7 +134,7 @@ All 8 Adhyāyas and introductory Śiva-Sūtras were verified 1:1 against the can
 
 ---
 
-## 5. Sandwich PDF Assembly in AlexandriaSandwich (v1.7.0 Pipeline)
+## 5. Sandwich PDF Assembly in AlexandriaSandwich
 
 The completed Sandwich PDF and re-typeset editions were assembled via the AlexandriaSandwich machinery:
 * **Cleaned Facsimile (Content-Aware Perfect Sandwich):** `data/output/boehtlingk1887.perfect_sandwich.pdf` (248.85 MB, 478 pages)
