@@ -122,6 +122,24 @@ def get_page_text_bboxes(pdf_path: Path, mistral_dir: Optional[Path] = None) -> 
                     y0 = float(min(b["top_left_y"] for b in blocks))
                     x1 = float(max(b["bottom_right_x"] for b in blocks))
                     y1 = float(max(b["bottom_right_y"] for b in blocks))
+                    if doc and idx < len(doc):
+                        p = doc[idx]
+                        rect = p.rect
+                        sx = w / max(1.0, rect.width)
+                        sy = h / max(1.0, rect.height)
+                        words = p.get_text("words")
+                        clean_words = [
+                            wd for wd in words
+                            if wd[1] >= rect.height * 0.02
+                            and wd[3] <= rect.height * 0.985
+                            and wd[0] >= rect.width * 0.015
+                            and wd[2] <= rect.width * 0.985
+                        ]
+                        if clean_words:
+                            x0 = min(x0, min(wd[0] for wd in clean_words) * sx)
+                            y0 = min(y0, min(wd[1] for wd in clean_words) * sy)
+                            x1 = max(x1, max(wd[2] for wd in clean_words) * sx)
+                            y1 = max(y1, max(wd[3] for wd in clean_words) * sy)
                     bboxes[idx] = (x0, y0, x1, y1, w, h)
             except Exception:
                 pass
@@ -150,6 +168,44 @@ def get_page_text_bboxes(pdf_path: Path, mistral_dir: Optional[Path] = None) -> 
         doc.close()
 
     return bboxes
+
+
+def _compute_adaptive_levels(im: Image.Image, default_white: int, default_black: int) -> Tuple[int, int]:
+    """Compute Otsu-guided white/black points to eliminate MRC/JPEG halos without clipping thin strokes."""
+    try:
+        import numpy as np
+    except ImportError:
+        return default_white, default_black
+
+    arr = np.asarray(im, dtype=np.uint8)
+    hist = np.bincount(arr.ravel(), minlength=256).astype(np.float64)
+    total = arr.size
+    if total == 0:
+        return default_white, default_black
+
+    sum_total = float(np.dot(np.arange(256), hist))
+    sum_b = 0.0
+    w_b = 0.0
+    max_var = -1.0
+    otsu = 160
+    for t in range(256):
+        w_b += hist[t]
+        if w_b == 0.0:
+            continue
+        w_f = total - w_b
+        if w_f == 0.0:
+            break
+        sum_b += t * hist[t]
+        m_b = sum_b / w_b
+        m_f = (sum_total - sum_b) / w_f
+        var = w_b * w_f * (m_b - m_f) ** 2
+        if var > max_var:
+            max_var = var
+            otsu = t
+
+    eff_white = int(np.clip(otsu + 15, 175, min(default_white, 198)))
+    eff_black = int(np.clip(otsu - 65, min(default_black, 55), 110))
+    return eff_white, eff_black
 
 
 def restore_text_image(
@@ -186,9 +242,10 @@ def restore_text_image(
     diff = ImageChops.subtract(bg, im)
     inv = ImageChops.invert(diff)
 
-    # 3. Dynamic contrast leveling: snap paper to #FFFFFF and deepen ink to rich black
-    scale = 255.0 / max(1, in_white - in_black)
-    lut = [255 if i >= in_white else (0 if i <= in_black else int((i - in_black) * scale)) for i in range(256)]
+    # 3. Dynamic contrast leveling: snap paper & MRC/JPEG halos to #FFFFFF and deepen ink to rich black
+    eff_white, eff_black = _compute_adaptive_levels(inv, in_white, in_black)
+    scale = 255.0 / max(1, eff_white - eff_black)
+    lut = [255 if i >= eff_white else (0 if i <= eff_black else int((i - eff_black) * scale)) for i in range(256)]
     out = inv.point(lut)
 
     # 4. Content-aware margin masking (asymmetric Verso/Recto gutter removal)
@@ -198,22 +255,21 @@ def restore_text_image(
         scale_x = w / ref_w
         scale_y = h / ref_h
 
-        # Asymmetric padding: tight at the binding gutter (15-20 px) to cut off gutter shadows,
-        # wider on outer margins (35-40 px)
+        # Asymmetric padding: safe margin on gutter (45px) and wider on outer margins (55px)
         if is_even_page is True:
             # Verso: outer margin is left, inner gutter is right
-            pad_left = max(35, int(w * 0.020))
-            pad_right = max(15, int(w * 0.010))
+            pad_left = max(55, int(w * 0.024))
+            pad_right = max(45, int(w * 0.018))
         elif is_even_page is False:
             # Recto: inner gutter is left, outer margin is right
-            pad_left = max(15, int(w * 0.010))
-            pad_right = max(35, int(w * 0.020))
+            pad_left = max(45, int(w * 0.018))
+            pad_right = max(55, int(w * 0.024))
         else:
-            pad_left = max(25, int(w * 0.015))
-            pad_right = max(25, int(w * 0.015))
+            pad_left = max(50, int(w * 0.021))
+            pad_right = max(50, int(w * 0.021))
 
-        pad_top = max(25, int(h * 0.010))
-        pad_bot = max(25, int(h * 0.010))
+        pad_top = max(50, int(h * 0.020))
+        pad_bot = max(55, int(h * 0.022))
 
         safe_x0 = max(0, int(bx0 * scale_x - pad_left))
         safe_y0 = max(0, int(by0 * scale_y - pad_top))

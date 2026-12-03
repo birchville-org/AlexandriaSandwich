@@ -2,6 +2,23 @@
 
 Alle wesentlichen Änderungen an diesem Projekt werden in dieser Datei dokumentiert.
 
+## [1.11.0] - 2026-12-03
+
+### Added
+- **TOC-Studio Strukturerkennung (`scripts/detect_pdf_toc.py`, `ui/main.py`, `ui/templates/toc_studio.html`):**
+  - Automatischer Strukturvorschlag beim PDF-Upload (`POST /toc/inspect`) über drei Stufen: bestehende PDF-Bookmarks, gedruckte Inhaltsverzeichnisse (inklusive Mehrheitswahl für den Römisch/Arabisch-Seitenzahl-Offset) sowie typografische Überschriften über Schriftgrad-Clustering.
+  - Asynchrone PDF-Inspektion (`asyncio.to_thread`) mit `pymupdf`-Import-Guard und Unit-Tests (`tests/test_detect_pdf_toc.py`).
+- **Referenz-PDF-geführter Neusatz & Regressions-Suite (`scripts/ref_layout_helpers.py`, `scripts/render_digital_pdf.py`, `scripts/run_regression_suite.py`, `templates/book.typ`):**
+  - Pro-Seite-Kalibrierung aus dem Referenz-PDF (Zweispaltigkeit, Überschrift-Abstände, Ausrichtung, linke Einzüge und Tabellenrekonstruktion) inklusive Unit-Tests (`tests/test_ref_layout_helpers.py`).
+  - Isolierte Golden-Regression-Suite in temporären Arbeitsverzeichnissen (`scripts/run_regression_suite.py`).
+- **QA & Workflow-Härtung (`e83db12`, `7353fb7`, `5bc8493`):**
+  - Positive Unicode-Skript-Whitelist, Koordinaten-Parität, Schrift-Preflight-Prüfungen und Header-Symmetrie-Audits.
+  - HITL-Quarantäne-Zweig und Resume-Webhook für die n8n-Pipeline.
+
+### Changed
+- **Landing Page (`ui/templates/landing.html`):** Externen 2FA-Login-Button und nicht zutreffende „100 % lokal“-Angabe entfernt.
+- **Dokumentation (`docs/de/BENUTZERHANDBUCH.md`, `docs/en/BENUTZERHANDBUCH.md`, `ARCHITECTURE.md`):** TOC-Studio-Erkennung, Referenz-Layout-Kalibrierung und Regressions-Suite nachgezogen.
+
 ## [1.10.1] - 2026-11-14
 
 ### Added

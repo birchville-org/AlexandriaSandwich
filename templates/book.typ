@@ -29,13 +29,23 @@
 #let page_content(body) = layout(size => context {
   let m = measure(block(width: size.width)[#body])
   if m.height > size.height {
-    let ratio_val = (size.height / m.height) * 0.98
-    let f = calc.max(0.82, ratio_val)
-    place(top + left)[
-      #scale(x: f * 100%, y: f * 100%, origin: top + left)[
-        #block(width: size.width / f, height: size.height / f)[#body]
+    // First reduce line and paragraph spacing before scaling
+    let compact_body = {
+      set par(leading: 0.34em, spacing: 0.25em)
+      body
+    }
+    let m2 = measure(block(width: size.width)[#compact_body])
+    if m2.height <= size.height {
+      block(width: size.width, height: size.height)[#compact_body]
+    } else {
+      let ratio_val = (size.height / m2.height) * 0.98
+      let f = calc.max(0.82, ratio_val)
+      place(top + left)[
+        #scale(x: f * 100%, y: f * 100%, origin: top + left)[
+          #block(width: size.width / f, height: size.height / f)[#compact_body]
+        ]
       ]
-    ]
+    }
   } else {
     block(width: size.width, height: size.height)[#body]
   }
@@ -238,6 +248,7 @@
   width: none,
   height: none,
   margin: none,
+  page_headers: none,
   font_size: none,
   leading: none,
   preserve_pages: false,
@@ -245,6 +256,7 @@
   lang: "de",
   page_labels: (),
   front_matter_pages: 0,
+  header_style: "running",
   body
 ) = {
   // Document metadata
@@ -283,24 +295,23 @@
     first-line-indent: (amount: 1.5em, all: true)
   )
 
-  set block(spacing: if preserve_pages { 0.55em } else { 0.65em })
+  set block(spacing: if preserve_pages { 0.68em } else { 0.72em })
 
   // Headings
   show heading: it => {
     set text(font: book_fonts, weight: "bold")
+    set par(first-line-indent: 0pt)
     if preserve_pages {
       if it.level == 1 {
-        align(center)[
-          #block(above: 0.8em, below: 0.6em)[
-            #text(size: 14pt, weight: "bold", tracking: 0.08em)[#it.body]
-          ]
+        block(width: 100%, above: 0.9em, below: 0.6em)[
+          #align(center)[#text(size: 14pt, weight: "bold", tracking: 0.08em)[#it.body]]
         ]
       } else if it.level == 2 {
-        align(center)[
-          #block(above: 0.6em, below: 0.3em)[#text(size: 11.5pt)[#it.body]]
+        block(width: 100%, above: 1.15em, below: 0.35em)[
+          #align(center)[#text(size: 11.5pt)[#it.body]]
         ]
       } else {
-        block(above: 0.45em, below: 0.25em)[#text(size: 10pt, style: "italic")[#it.body]]
+        block(width: 100%, above: 0.85em, below: 0.25em)[#text(size: 10pt, style: "italic")[#it.body]]
       }
     } else {
       if it.level == 1 {
@@ -355,10 +366,28 @@
       let h1_on_page = query(heading.where(level: 1)).filter(h => h.location().page() == page_num)
       let is_chapter_start = h1_on_page.len() > 0
 
+      let orig_hdr = if page_headers != none and page_headers.len() > idx { page_headers.at(idx) } else { "" }
       // Suppress headers on unnumbered pages, front matter pages, or chapter opening pages
-      let suppress = is_chapter_start or plabel == "" or plabel == none or idx < front_matter_pages or (if show_title_page { page_num <= 2 } else { false })
+      let suppress = if orig_hdr == "NONE" {
+        true
+      } else if header_style == "centered_ruled" {
+        page_num == 1 or plabel == "" or plabel == none or idx < front_matter_pages
+      } else {
+        is_chapter_start or plabel == "" or plabel == none or idx < front_matter_pages or (if show_title_page { page_num <= 2 } else { false })
+      }
 
       if not suppress {
+        if header_style == "centered_ruled" {
+          set text(size: 10.5pt, font: book_fonts, fill: luma(20))
+          block(width: 100%, spacing: 0pt)[
+            #set par(first-line-indent: 0pt)
+            #align(center)[#text(weight: "bold")[#plabel]]
+            #v(0.25em)
+            #line(length: 100%, stroke: 0.75pt)
+            #v(-0.55em)
+            #line(length: 100%, stroke: 0.35pt)
+          ]
+        } else {
         let clean_title = title.split("(").at(0).trim()
         let headings = query(heading.where(level: 1).before(here()))
         let clean_ch_title = if headings.len() > 0 {
@@ -397,10 +426,10 @@
           calc.even(page_num)
         }
 
-        let v_title = if book_title != none and book_title != "" { book_title } else { clean_title }
-        let r_title = clean_ch_title
+        let v_title = if orig_hdr != "" { orig_hdr } else if book_title != none and book_title != "" { book_title } else { clean_title }
+        let r_title = if orig_hdr != "" { orig_hdr } else { clean_ch_title }
 
-        set text(size: 10.5pt, font: book_fonts, fill: luma(20))
+        set text(size: if orig_hdr != "" { 9.2pt } else { 10.5pt }, font: book_fonts, fill: luma(20))
         if is_even {
           grid(
             columns: (1fr, auto, 1fr),
@@ -417,6 +446,7 @@
             [#text(tracking: 0.04em)[#r_title]],
             [#plabel]
           )
+        }
         }
       }
     },

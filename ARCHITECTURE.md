@@ -65,9 +65,9 @@ AlexandriaSandwich löst das historische Dilemma zwischen archivalischer Beweisk
    * Der unsichtbare Textlayer liegt auf pixelgenauen Bounding-Boxen der Originalzeilen (Mode 3).
    * Dient als bereinigte Referenzbasis für die automatische Vermessung via `profile_source_layout.py` und CV-Anreicherung via `profile_scan_layout.py`.
 2. **Zweig 2: Semantische Vektor-Neuedition (`*.digital.pdf` & `*.typeset_edition.pdf`):**
-   * Kalibriert Typst-Satzspiegel, Durchschuss, Kolumnentitel und Paginierung direkt aus den Messwerten des bereinigten Faksimiles (`layout.profile.json`).
+   * Kalibriert Typst-Satzspiegel, Durchschuss, Kolumnentitel und Paginierung direkt aus den Messwerten des bereinigten Faksimiles (`layout.profile.json`) sowie pro Seite über das optionale `--reference-pdf` via `scripts/ref_layout_helpers.py` (Spalten-Split, Einzüge, Ausrichtung, Tabellenrekonstruktion).
    * Semantisches Alignment gegen kanonische Ground-Truth-Datenbanken (z. B. `dhatupatha_canonical.json`, `sutras.json`) oder de-hyphenierte `book.json` ASTs (`consolidate_book.py`).
-   * Typografische Standards: zentrierte Haupttitel, Einrückung bei Absatzbeginn, symmetrische Kopfzeilen mit nativen PDF-Page-Labels und präziser Fußnoten-Mikrotypografie (25 % Haarlinie mit `#v(-7pt)`-Kompensation, normalisierte Hochzahlen, bündige Textspalte).
+   * Typografische Standards: zentrierte Haupttitel, Einrückung bei Absatzbeginn, symmetrische Kopfzeilen mit nativen PDF-Page-Labels, Fußnoten-Mikrotypografie (25 % Haarlinie, normalisierte Hochzahlen, bündige Textspalte) und automatische Gliederungsextraktion für das TOC-Studio (`scripts/detect_pdf_toc.py`).
    * Automatisiertes Pre-Flight-Quality-Gate via `verify_typographic_diff.py` (Rot/Cyan-Anaglyphen-Diff-Overlays und Toleranzprüfung).
 
 ---
@@ -134,7 +134,7 @@ Spezifische Randbedingungen eines Buchs (z. B. Sprachkombination `deu+san`, Konf
 Die Pipeline (`scripts/run_pipeline.sh`, inklusive `--paper` und `--typeset-mode`) sowie `scripts/consolidate_book.py` lesen diese Parameter beim Start ein und bleiben im Programmcode 100 % generisch.
 
 ### 5.4 Das Regressions-Gate (Golden-Master-Prinzip)
-Wird die Pipeline zur Bewältigung eines neuen Dokuments verfeinert, muss die bestehende Qualität etablierter Referenzjobs (`alex_smoke`, `stenzler_10p`, `katha_06`) unverändert bestehen bleiben. Automatische Testläufe (`scripts/test_golden_regression.sh`) sichern die Engine gegen funktionale Regressionen ab.
+Wird die Pipeline zur Bewältigung eines neuen Dokuments verfeinert, muss die bestehende Qualität etablierter Referenzjobs (`alex_smoke`, `stenzler_10p`, `katha_06`, `kundalini_tattva`, `apte2`) unverändert bestehen bleiben. Automatische Testläufe (`scripts/test_golden_regression.sh` sowie die isolierte Ratchet-Suite `scripts/run_regression_suite.py`) sichern die Engine gegen funktionale Regressionen ab.
 
 ### 5.5 Der Standardisierte Abschlussbericht (`<job>.report.md`)
 Am Ende jedes Pipeline-Durchlaufs generiert die Engine automatisch einen strukturierten, wissenschaftlichen Abschlussbericht (`data/output/<job>/<job>.report.md`). Dieser enthält:

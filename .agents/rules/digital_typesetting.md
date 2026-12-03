@@ -14,8 +14,8 @@ Sobald ein digitaler Neusatz angefordert wird, MUSS die Umsetzung zwingend in fo
 
 ### Phase 2: Automatisches Layout-Profiling (`scripts/profile_scan_layout.py`)
 Vor dem Schreiben des Typst-Codes MUSS das Originallayout über Stichproben-Seiten vermessen werden:
-- Satzspiegel: Margins links, rechts, oben, unten in pt.
-- Kopfzeile: Grundlinie y, Zentrierung vs. Außenbündigkeit.
+- Satzspiegel: Margins links, rechts, oben, unten in pt. `margin.top` wird am ersten Fließtextblock (`y >= 52pt`) gemessen, nicht an der Kopfzeile (`y < 52pt`), damit der originale Abstand zwischen Kopfzeile und Textkörper erhalten bleibt.
+- Kopfzeile: Grundlinie y, Zentrierung vs. Außenbündigkeit. Im 1:1-Modus (`reconstructed_1to1`) wird pro Seite der tatsächliche laufende Kolumnentitel aus dem Original übernommen (statt pauschal den Buchtitel zu drucken).
 - Fußzeile / Seitenzahl: Exakte Grundlinie y, Abstand zur Unterkante (`footer-descent`).
 - Fußnoten-Anatomie:
   - Abstand Fließtext -> Haarlinie (14 pt).
@@ -28,16 +28,21 @@ Vor dem Schreiben des Typst-Codes MUSS das Originallayout über Stichproben-Seit
 ### Phase 3: Typst-Satz (Seitentreue 1:1)
 - Engine: Typst mit Schriftart `STIX Two Text` (vollständige Unterstützung für Tschechisch, IAST, Devanāgarī, Arabisch, Hebräisch).
 - Fließtext: Blocksatz (`justify: true`), 12pt Absatzeinzug (unterdrückt bei Folgeabschnitten nach Titeln und Seitenfortsetzungen).
+- **Zeilenabstand & Schriftstärke aus dem Original vermessen**: Der Zeilenabstand (`leading`) wird direkt aus dem Median der gemessenen Zeilen-zu-Zeilen-Schritte (`y0[i+1] - y0[i]`) zwischen benachbarten Fließtextzeilen bestimmt (`med_step - 0.72 * font_size`), nicht über seitenweite Durchschnittswerte. Zudem wird per Stichproben-Tintendichte (`ink_density_deva / ink_density_latin >= 1.25`) geprüft, ob Devanāgarī im Original fett geschnitten ist (`bold_deva`).
+- **Referenz-Geometrie bei fehlenden OCR-Bboxes (`ref_page`)**: Wenn `book.json` keine Block-Koordinaten (`bbox = [0,0,0,0]`) enthält, müssen vertikaler Seiten-Startabstand (`get_ref_page_top_offset`, einschließlich Kapitel- und Anfangsseiten `is_chapter_page`), linker Einzug (`get_ref_block_left_indent_pt`), Zentrierung (`get_ref_block_alignment == "center"`), bündige Fortsetzungsabsätze (`"flush"`), Zeilenabstand (`leading` aus dem gemessenen visuellen Zeilenabstand), bündige Anmerkungs-Grids (`Anm.`) sowie mehrspaltige Tabellen direkt aus `ref_page` ermittelt werden — `ref_page`-Geometrie hat stets Vorrang vor syntaktischen Heuristiken.
+- **Seitenhöhen-Ausnutzung & proportionale Typografie**: Innerhalb der Möglichkeiten des Fonts und der Layout-Randbedingungen (`0 overscaled`, keine Seitenüberläufe) muss die verfügbare Satzspiegel-Höhe bestmöglich ausgenutzt werden. Großdruck-Vorlagen behalten ihre kalibrierte Grundschriftgröße; Zeilenabstand (`leading`, typisch `0.50em–0.64em` bzw. proportional zur Grundschrift) und Fußnotengröße (`max(7.9pt, 0.77 * Grundschrift)`) müssen proportional zur Fontgröße bleiben — kein im Vergleich zur Fontgröße überproportionaler Zeilenabstand.
 - Fußnoten: Bündig untereinander (`hanging-indent: 8.5pt`, `box(width: 8.5pt)`), kompakter Abstand (`spacing: 4.5pt`, `leading: 0.46em`).
 - Strikte 1:1-Seitenparität: Jede Buchseite entspricht exakt einer PDF-Seite.
 
-### Phase 4: Automatisierter Pre-Flight-Check (`scripts/verify_typographic_diff.py`)
-Vor der Übergabe an den Benutzer MUSS der Verifier auf Testseiten (mind. 5 Seiten) ausgeführt werden:
+### Phase 4: Automatisierter Pre-Flight-Check & Vollständige Seitenprüfung (`scripts/verify_typographic_diff.py`)
+Vor der Übergabe an den Benutzer MUSS der Verifier zwingend auf **ALLEN Seiten** (`1..N`, lückenlos ohne Stichproben-Auslassung) ausgeführt werden:
 1. **Toleranzen**:
    - Grundlinie der Seitenzahl: |Δy| <= 1.5 pt.
    - Grundlinie der Haarlinie: |Δy| <= 3.0 pt.
    - Fußnotenziffer-Skalierung: >= 60 % der Versalhöhe (kein Doppel-Superscript).
-2. **Rot/Cyan-Diff-Overlay**: Generierung von Anaglyphen-Bildern (`diff_overlay_page_*.png`) zur Prüfung auf Farbränder.
+   - Spalten- & Zeilenparität (L/R): Keine leere oder stark abgeschnittene Spalte (`ink_ratio >= 0.20` -> sonst `FAIL`; `ink_ratio >= 0.35` -> sonst `WARN`; Ausgabe von `Lines(L:neu/orig R:neu/orig)` pro Seite).
+2. **Rot/Cyan-Diff-Overlay**: Generierung von Anaglyphen-Bildern (`diff_overlay_page_*.png`) für jede Seite zur Prüfung auf Farbränder.
+3. **Side-by-Side-Sichtprüfung (Alle Seiten)**: Generierung von Side-by-Side-Vergleichsbildern (`sbs_page_*.png`, Original links vs. Neusatz rechts) und lückenlose visuelle Inspektion aller Seiten auf Layout-, Ausrichtungs-, Zentrierungs-, Fett-/Kursivdruck- und Spaltenfehler.
 
 ### Phase 5: PDF-Metadaten & Synchronisation
 1. Native PDF-Seitenzahlen über PyMuPDF (`set_page_labels`) auf die Buchseitennummern (z. B. 11..64) setzen.

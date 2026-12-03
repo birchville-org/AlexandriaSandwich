@@ -366,6 +366,26 @@
   .result-banner.show {
     display: flex;
   }
+  .detect-banner {
+    display: none;
+    background: var(--bg-alt, rgba(15, 23, 42, 0.75));
+    border: 1px solid var(--border-subtle, rgba(251, 191, 36, 0.35));
+    border-left: 3px solid var(--gold-light);
+    border-radius: var(--radius-sm);
+    padding: 0.55rem 0.85rem;
+    font-size: 0.82rem;
+    color: var(--text-main);
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+  .detect-banner.show {
+    display: flex;
+  }
+  .detect-banner-warn {
+    border-left-color: #f59e0b;
+  }
   .result-info {
     display: flex;
     flex-direction: column;
@@ -538,9 +558,15 @@
         <button type="button" class="snippet-btn" onclick="insertSnippet('abschnitt')">+ Abschnitt (L2)</button>
         <button type="button" class="snippet-btn" onclick="insertSnippet('unterabschnitt')">+ Unterabschnitt (L3)</button>
         <span class="snippet-divider"></span>
+        <button type="button" class="snippet-btn" id="detectTocBtn" onclick="detectStructureFromPdf()">🔍 Struktur erkennen</button>
         <button type="button" class="snippet-btn" onclick="runAutoRepair(true)">🧹 Auto-Repair</button>
         <button type="button" class="snippet-btn" onclick="loadSampleTOC()">📋 Beispiel</button>
         <button type="button" class="snippet-btn" onclick="clearEditor()">🗑️ Leeren</button>
+      </div>
+
+      <div id="detectBanner" class="detect-banner" role="status">
+        <span id="detectBannerText"></span>
+        <button type="button" id="applyDetectedBtn" class="snippet-btn" style="display:none; border-color:var(--gold-light); color:var(--gold-light);" onclick="applyDetectedSuggestion()">✨ Vorschlag übernehmen</button>
       </div>
 
       <!-- Editor Area -->
@@ -610,7 +636,39 @@ Hauptteil ............... 40
 
 <script>
   let selectedPdfFile = null;
+  let userEditedDraft = false;
+  let lastDetectedText = "";
+  let lastDetectedMeta = null;
   const STORAGE_KEY = "alexandria_toc_studio_draft";
+
+  function sourceLabel(src) {
+    if (src === "existing_bookmarks") return "aus vorhandenen PDF-Lesezeichen";
+    if (src === "printed_toc") return "aus Inhaltsverzeichnis";
+    if (src === "headings") return "aus Überschriften-Hierarchie";
+    return "aus Dokumentstruktur";
+  }
+
+  function showDetectBanner(text, showApply = false, isWarn = false) {
+    const banner = document.getElementById("detectBanner");
+    const textEl = document.getElementById("detectBannerText");
+    const applyBtn = document.getElementById("applyDetectedBtn");
+    textEl.textContent = text;
+    applyBtn.style.display = showApply ? "inline-flex" : "none";
+    banner.classList.toggle("detect-banner-warn", isWarn);
+    banner.classList.add("show");
+  }
+
+  function applyDetectedSuggestion() {
+    if (!lastDetectedText) return;
+    const textarea = document.getElementById("tocTextarea");
+    textarea.value = lastDetectedText;
+    userEditedDraft = false;
+    updateLiveStats();
+    saveDraft();
+    const cnt = lastDetectedMeta ? lastDetectedMeta.toc_count : 0;
+    const lbl = lastDetectedMeta ? sourceLabel(lastDetectedMeta.toc_source) : "aus Dokumentstruktur";
+    showDetectBanner(`✓ ${cnt} Einträge übernommen (${lbl}) – im Feld unten frei bearbeitbar.`, false, false);
+  }
 
   // Drag & Drop
   const dropzone = document.getElementById("pdfDropzone");
@@ -674,12 +732,42 @@ Hauptteil ............... 40
         if (!subjInput.value && data.subject) subjInput.value = data.subject;
         if (!kwInput.value && data.keywords) kwInput.value = data.keywords;
 
-        // If PDF already has TOC and editor is empty, populate it
+        // Pre-populate or offer detected PDF structure
         const textarea = document.getElementById("tocTextarea");
-        if (data.formatted_text && (!textarea.value.trim() || textarea.value.trim().length < 10)) {
-          textarea.value = data.formatted_text;
-          updateLiveStats();
-          saveDraft();
+        lastDetectedText = data.formatted_text || "";
+        lastDetectedMeta = { toc_count: data.toc_count || 0, toc_source: data.toc_source || "none" };
+
+        if (data.formatted_text) {
+          const hasManualContent = userEditedDraft && textarea.value.trim().length >= 10;
+          if (!hasManualContent) {
+            textarea.value = data.formatted_text;
+            userEditedDraft = false;
+            updateLiveStats();
+            saveDraft();
+            showDetectBanner(
+              `✓ ${data.toc_count} Einträge automatisch erkannt (${sourceLabel(data.toc_source)}) – im Feld unten frei bearbeitbar.`,
+              false,
+              false
+            );
+          } else {
+            showDetectBanner(
+              `✓ ${data.toc_count} Einträge erkannt (${sourceLabel(data.toc_source)}). Vorhandenen Entwurf ersetzen?`,
+              true,
+              false
+            );
+          }
+        } else if (data.toc_source === "no_text_layer") {
+          showDetectBanner(
+            "Hinweis: Kein Textlayer im PDF erkannt. Für Bild-Scans bitte zuerst das Scan-Digitalisierungsportal nutzen oder Gliederung manuell eingeben.",
+            false,
+            true
+          );
+        } else {
+          showDetectBanner(
+            "Keine eindeutige Gliederung automatisch erkannt – bitte Struktur manuell eingeben oder einfügen.",
+            false,
+            true
+          );
         }
       } else {
         pagesEl.textContent = "Prüfung fehlgeschlagen";
@@ -688,6 +776,22 @@ Hauptteil ............... 40
       console.warn("Inspect failed:", err);
       pagesEl.textContent = "Bereit zum Einbetten";
     }
+  }
+
+  async function detectStructureFromPdf() {
+    if (!selectedPdfFile) {
+      alert("Bitte wählen Sie zuerst eine PDF-Datei im linken Bereich aus.");
+      document.getElementById("pdfFileInput").click();
+      return;
+    }
+    const textarea = document.getElementById("tocTextarea");
+    if (userEditedDraft && textarea.value.trim().length >= 10) {
+      if (!confirm("Die automatisch erkannte Struktur überschreibt den aktuellen Editor-Inhalt. Fortfahren?")) {
+        return;
+      }
+    }
+    userEditedDraft = false;
+    await handleFileSelect(selectedPdfFile);
   }
 
   // Snippets
@@ -713,6 +817,7 @@ Hauptteil ............... 40
   function clearEditor() {
     if (confirm("Möchten Sie das Inhaltsverzeichnis wirklich leeren?")) {
       document.getElementById("tocTextarea").value = "";
+      userEditedDraft = false;
       updateLiveStats();
       saveDraft();
     }
@@ -864,6 +969,7 @@ Anhang & Bibliographie ............... 80`;
   document.addEventListener("DOMContentLoaded", () => {
     const textarea = document.getElementById("tocTextarea");
     textarea.addEventListener("input", () => {
+      userEditedDraft = textarea.value.trim().length > 0;
       updateLiveStats();
       saveDraft();
     });
@@ -872,6 +978,7 @@ Anhang & Bibliographie ............... 80`;
     const savedDraft = localStorage.getItem(STORAGE_KEY);
     if (savedDraft && !textarea.value.trim()) {
       textarea.value = savedDraft;
+      userEditedDraft = savedDraft.trim().length >= 10;
       updateLiveStats();
     }
   });

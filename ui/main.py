@@ -20,6 +20,20 @@ except ImportError:
     pymupdf = None
 
 BASE_DIR = Path(__file__).resolve().parent
+PROJECT_ROOT = BASE_DIR.parent
+_PKG_ROOT = BASE_DIR if (BASE_DIR / "scripts").is_dir() else PROJECT_ROOT
+if (_PKG_ROOT / "scripts").is_dir() and str(_PKG_ROOT) not in sys.path:
+    sys.path.insert(0, str(_PKG_ROOT))
+if pymupdf is not None:
+    from scripts.detect_pdf_toc import (
+        detect_pdf_toc_structure,
+        format_toc_entries,
+        normalize_toc_hierarchy,
+    )
+else:
+    detect_pdf_toc_structure = None
+    format_toc_entries = None
+    normalize_toc_hierarchy = None
 _default_data = "/data" if Path("/data").exists() else str(BASE_DIR.parent / "data")
 DATA_DIR = Path(os.getenv("DATA_DIR", _default_data))
 INPUT_DIR = DATA_DIR / "input"
@@ -1610,41 +1624,42 @@ async def toc_studio_page(request: Request):
     return _render_template(request, "toc_studio.html", {})
 
 
+def _inspect_pdf_bytes(content: bytes) -> dict[str, Any]:
+    """Synchronously inspect a PDF buffer and detect a TOC structure suggestion."""
+    with pymupdf.open(stream=content, filetype="pdf") as doc:
+        total_pages = len(doc)
+        meta = dict(doc.metadata or {})
+        detected_toc, toc_source = detect_pdf_toc_structure(doc)
+    formatted_text = format_toc_entries(detected_toc)
+    return {
+        "total_pages": total_pages,
+        "title": meta.get("title") or "",
+        "author": meta.get("author") or "",
+        "subject": meta.get("subject") or "",
+        "keywords": meta.get("keywords") or "",
+        "toc_source": toc_source,
+        "formatted_text": formatted_text,
+        "toc_count": len(detected_toc),
+    }
+
+
 @app.post("/toc/inspect")
 async def toc_inspect_pdf(pdf_file: UploadFile = File(...)):
-    """Liest ein PDF und extrahiert Metadaten, Seitenzahl und vorhandene Lesezeichen."""
-    if not pymupdf:
+    """Liest ein PDF und extrahiert Metadaten, Seitenzahl und erkannte Gliederungsstruktur."""
+    if not pymupdf or detect_pdf_toc_structure is None or format_toc_entries is None:
         return JSONResponse({"ok": False, "error": "PyMuPDF ist auf diesem Server nicht verfügbar."}, status_code=500)
     try:
         content = await pdf_file.read()
         if not content:
             return JSONResponse({"ok": False, "error": "Leere Datei empfangen."}, status_code=400)
-        doc = pymupdf.open(stream=content, filetype="pdf")
-        total_pages = len(doc)
-        meta = doc.metadata or {}
-        raw_toc = doc.get_toc() or []
-        doc.close()
-
-        formatted_lines = []
-        for item in raw_toc:
-            lvl, title, page = item[0], item[1], item[2]
-            indent = "  " * (lvl - 1)
-            formatted_lines.append(f"{indent}{title} ... {page}")
-        formatted_text = "\n".join(formatted_lines)
+        info = await asyncio.to_thread(_inspect_pdf_bytes, content)
 
         return JSONResponse({
             "ok": True,
             "filename": pdf_file.filename,
             "size_bytes": len(content),
             "size_mb": round(len(content) / (1024 * 1024), 2),
-            "total_pages": total_pages,
-            "title": meta.get("title") or "",
-            "author": meta.get("author") or "",
-            "subject": meta.get("subject") or "",
-            "keywords": meta.get("keywords") or "",
-            "existing_toc": raw_toc,
-            "formatted_text": formatted_text,
-            "toc_count": len(raw_toc)
+            **info,
         })
     except Exception as e:
         logger.exception("Fehler beim Inspizieren des PDFs")
@@ -1709,6 +1724,7 @@ async def toc_inject_pdf(
             else:
                 logger.warning(f"TOC Eintrag '{name}' p.{page_num} liegt außerhalb [1..{total_pages}]")
 
+        valid_toc = normalize_toc_hierarchy(valid_toc)
         doc.set_toc(valid_toc)
 
         # 4. Speichern in sicherem Session-Verzeichnis

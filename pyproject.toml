@@ -1,6 +1,6 @@
 [project]
 name = "alexandria-sandwich"
-version = "1.10.1"
+version = "1.11.0"
 description = "Automated book digitization pipeline with Hybrid OCR, 1:1 Sandwich PDF, TEI-P5 XML, and Typst vector typesetting"
 readme = "README.md"
 requires-python = ">=3.12"

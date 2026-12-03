@@ -187,12 +187,23 @@ python scripts/indic_normalizer.py \
 # Ausgabe: paṃ. 10 kha. pu. bimbapratibimbeti pāṭhaḥ .
 ```
 
-### PDF-Seitenzahlen & Labels nachträglich setzen
+### PDF-Seitenzahlen, Labels & Gliederung nachträglich setzen
+
+Im **TOC-Injection Studio (`/toc`)** wird beim Laden eines PDFs über `scripts/detect_pdf_toc.py` (`POST /toc/inspect`) automatisch eine hierarchische Gliederung für den Editor ermittelt:
+1. Vorhandene PDF-Bookmarks (`doc.get_toc()`),
+2. Gedruckte Inhaltsverzeichnisse (mit Römisch/Arabisch-Seitenzahl-Offset-Schätzung),
+3. Typografische Überschriften über Schriftgrad-Clustering.
+
 ```bash
 python scripts/postprocess_pdf_metadata.py \
   document.pdf \
   --title-page \
   --body-start 10
+```
+
+### Golden-Regression-Suite ausführen
+```bash
+python3 scripts/run_regression_suite.py
 ```
 
 ---

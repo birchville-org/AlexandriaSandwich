@@ -242,7 +242,7 @@ else
   log "preprocess job=$JOB_NAME input=$JOB_INPUT -> $PRE_DIR"
   PRE_OPTS=()
   [[ "$USE_UNPAPER" -eq 0 ]] && PRE_OPTS+=("--no-unpaper")
-  bash "$PREPROCESS" "${PRE_OPTS[@]}" --input "$JOB_INPUT" --output "$PRE_DIR" --overwrite
+  bash "$PREPROCESS" ${PRE_OPTS[@]+"${PRE_OPTS[@]}"} --input "$JOB_INPUT" --output "$PRE_DIR" --overwrite
 fi
 
 shopt -s nullglob

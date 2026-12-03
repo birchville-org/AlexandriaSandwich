@@ -187,12 +187,23 @@ python scripts/indic_normalizer.py \
 # Output: paṃ. 10 kha. pu. bimbapratibimbeti pāṭhaḥ .
 ```
 
-### PDF Page Labels Injection
+### PDF Page Labels & Hierarchical Outline Injection
+
+In the **TOC-Injection Studio (`/toc`)**, uploading a PDF triggers automatic outline detection via `scripts/detect_pdf_toc.py` (`POST /toc/inspect`) before editing and injecting bookmarks:
+1. Existing PDF outline bookmarks (`doc.get_toc()`),
+2. Printed TOC pages (including Roman/Arabic printed page offset estimation),
+3. Typographic heading detection via font-size clustering.
+
 ```bash
 python scripts/postprocess_pdf_metadata.py \
   document.pdf \
   --title-page \
   --body-start 10
+```
+
+### Run Golden Regression Suite
+```bash
+python3 scripts/run_regression_suite.py
 ```
 
 ---

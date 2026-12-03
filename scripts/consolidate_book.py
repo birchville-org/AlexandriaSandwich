@@ -172,16 +172,29 @@ def _parse_markdown_lines(lines: List[str], sideheads: Optional[List[Dict[str, A
                     break
                 i += 1
                 p_lines.append(next_l)
-            # Join p_lines with soft-hyphen de-hyphenation awareness
-            p_text = ""
-            for pl in p_lines:
-                pl_s = pl.strip()
-                if not p_text:
-                    p_text = pl_s
-                elif p_text.endswith("-") and len(p_text) > 1 and p_text[-2].isalpha() and pl_s and pl_s[0].isalpha():
-                    p_text = p_text[:-1] + pl_s
-                else:
-                    p_text += " " + pl_s
+            # Preserve line breaks for structured prosody blocks (Def./Sch. G./Ex.) and Devanagari verses
+            is_structured_verse = (
+                any(re.match(r"^(?:Def\.|Sch\.(?:\s+[A-Z]+\.)?|Ex\.)\s+", pl) for pl in p_lines)
+                or (
+                    len(p_lines) >= 2
+                    and sum(bool(re.search(r"[\u0900-\u097F]", pl)) for pl in p_lines) >= 2
+                    and any("।" in pl or "॥" in pl or pl.rstrip().endswith("-") for pl in p_lines)
+                    and not any("[" in pl and "]" in pl for pl in p_lines)
+                )
+            )
+            if is_structured_verse:
+                p_text = "\n".join(pl.strip() for pl in p_lines)
+            else:
+                # Join p_lines with soft-hyphen de-hyphenation awareness
+                p_text = ""
+                for pl in p_lines:
+                    pl_s = pl.strip()
+                    if not p_text:
+                        p_text = pl_s
+                    elif p_text.endswith("-") and len(p_text) > 1 and p_text[-2].isalpha() and pl_s and pl_s[0].isalpha():
+                        p_text = p_text[:-1] + pl_s
+                    else:
+                        p_text += " " + pl_s
             blocks.append({"type": "p", "text": p_text, "bbox": [0, 0, 0, 0]})
         i += 1
     return blocks
@@ -552,7 +565,7 @@ def consolidate_job(
             hocr_file = input_dir / f"{base}.hocr"
 
         page_sh = []
-        if layout_profile and "pages" in layout_profile:
+        if layout_profile and "pages" in layout_profile and layout_profile.get("macro_layout") == "marginal_sideheads":
             page_sh = layout_profile["pages"].get(str(idx), {}).get("sideheads", [])
 
         if mistral_json_file:
