@@ -2,6 +2,14 @@
 
 Alle wesentlichen Änderungen an diesem Projekt werden in dieser Datei dokumentiert.
 
+## [1.11.2] - 2026-12-05
+
+### Changed
+- **Benutzerhandbuch (`docs/de/BENUTZERHANDBUCH.md`, `docs/en/BENUTZERHANDBUCH.md`):**
+  - Komplett auf Portal-Anwender (`alex.birchville.org`) ausgerichtet (6 Ausgabeformate, Onboarding & 2FA-Login, v1.11.1-Navigation, Schritt-für-Schritt-Anleitungen für `Scan-Upload`, `Jobs` und `TOC Studio` sowie kompaktes Glossar).
+- **Admin- & Entwickler-Dokumentation (`docs/{de,en}/DEPLOY.md`, `docs/{de,en}/INSTALLATION.md`):**
+  - Benutzer-Provisionierung (`scripts/birchville_onboard.py`, LLDAP- und Authelia-Gruppen) nach `DEPLOY.md` und Entwickler-CLI-Werkzeuge (`build_multi_edition.py`, `image_restoration.py`, `indic_normalizer.py`, `postprocess_pdf_metadata.py`, `run_regression_suite.py`) nach `INSTALLATION.md` ausgelagert.
+
 ## [1.11.1] - 2026-12-03
 
 ### Changed

@@ -1,222 +1,141 @@
-# Benutzerhandbuch: Fähigkeiten, Workflows & Parameter
+# Benutzerhandbuch: Portal, Digitalisierung & TOC Studio
 
-Das **AlexandriaSandwich-System** ist eine spezialisierte Digitalisierungs- und Editionspipeline für historische Bücher, wissenschaftliche Editionen und Handschriften. Es verbindet vier Schritte zu einem durchgängigen Arbeitsablauf:
-
-1. **Scan-Restaurierung**: Beseitigt Vergilbung, Schattenwurf und Scan-Rauschen, ohne feine Schriftlinien oder diakritische Punkte zu beschädigen.
-2. **Hybride KI-Texterkennung (OCR)**: Kombiniert pixelgenaue lokale Koordinaten mit modernen multimodalen Bild-Sprach-Modellen (Vision-Language Models / VLM wie Mistral OCR) für fehlerfreie Transkription selbst komplexer Schriften (z. B. Devanāgarī, IAST-Diakritika, Fraktur, Polytonisches Griechisch).
-3. **1:1 Sandwich-PDF**: Erzeugt ein durchsuchbares Faksimile, bei dem eine unsichtbare Vektor-Textebene exakt hinter dem bereinigten Originalscan liegt.
-4. **Digitaler Neusatz (Typst)**: Generiert gestochen scharfe Vektor-Ausgaben mit exakter Seiten- und Zeilentreue zur historischen Erstausgabe.
-
-??? info "Glossar: Zentrale Fachbegriffe auf einen Blick (Klicken zum Aufklappen)"
-    - **VLM (Vision-Language Model)**: Ein multimodales KI-Modell, das Bildinhalte (Scans) und Sprache gleichzeitig versteht und dadurch selbst schwierigste historische Schriften, Zeilenumbrüche und Tabellenstrukturen fehlerfrei liest.
-    - **OCR (Optical Character Recognition)**: Automatische optische Zeichenerkennung zur Umwandlung von Bildtext in maschinenlesbaren Volltext.
-    - **Sandwich-PDF**: Ein PDF-Dokument, das den sichtbaren Scan als Bildseite zeigt, dahinter jedoch eine unsichtbare, passgenau ausgerichtete Textebene für Volltextsuche und Textmarkierung enthält.
-    - **Typst**: Ein modernes, schnelles Satzsystem (zeitgemäße Alternative zu LaTeX) für hochwertige wissenschaftliche Buch- und Druckausgaben.
-    - **IAST (International Alphabet of Sanskrit Transliteration)**: Das akademische Standard-Umschriftsystem für indische Schriften in lateinischen Buchstaben mit diakritischen Zeichen (z. B. *ś*, *ṣ*, *ṛ*, *ṃ*, *ḥ*).
-    - **Devanāgarī**: Die traditionelle indische Schrift für Sanskrit, Hindi und Marathi.
-    - **Deskewing**: Automatisches Geraderichten schräg eingescannter Buchseiten anhand von Projektionsprofilen.
-    - **Despeckling**: Entfernen isolierter Staub- und Scan-Flecken im Weißraum unter partiellem Schutz diakritischer Punkte nahe den Schriftzeilen.
-    - **TEI-P5 XML**: Standard der *Text Encoding Initiative* zur digitalen Langzeitarchivierung geisteswissenschaftlicher Texte.
-    - **EPUB 3**: Standardformat für digitale Bücher mit dynamisch anpassbarem Fließtext (*Reflowable*) und eingebetteten Schriften.
+Über das Portal **AlexandriaSandwich** (`https://alex.birchville.org`) erstellen Sie aus gescannten Büchern und PDFs durchsuchbare Faksimiles, neu gesetzte Vektor-PDFs sowie archivierbare Text- und eBook-Ausgaben.
 
 ---
 
-## 1. Das Gesamtspektrum der erworbenen Fähigkeiten
+## 1. Was liefert AlexandriaSandwich?
 
-Über zahlreiche Fallstudien und Quellengattungen hinweg (Böhtlingk 1887 *Pāṇini*, Cardona 1976 *Recent Research in Pāṇinian Studies*, Thieme 1952 *Bráhman*, Abhinavagupta 1918 *Tantrasāra*, William James *Principles of Psychology*) wurden spezialisierte Module entwickelt:
+Je nach gewählter Ziel-Edition erzeugt ein Durchlauf bis zu sechs Ausgabeformate:
 
-```
-┌────────────────────────────────────────────────────────────────────────┐
-│                   ALEXANDRIASANDWICH FÄHIGKEITSMATRIX                  │
-├─────────────────────────┬────────────────────────┬─────────────────────┤
-│ 1. Bild & Faksimile     │ 2. Text & Geometrie    │ 3. Digitaler Satz   │
-├─────────────────────────┼────────────────────────┼─────────────────────┤
-│ • Verso/Recto Deskew    │ • Tesseract BBoxes     │ • Typst Vektor-PDF  │
-│ • Illumination-Subtract │ • Mistral VLM Token-AI │ • 1:1 Seitentreue   │
-│ • Distance Despeckle    │ • Fuzzy Token-Anchor   │ • Interlinear-Stack │
-│ • Margin Border Wipe    │ • Indic Normalizer     │ • Logische Labels   │
-│ • Colophon Blanking     │ • Apparatus Expansion  │ • EPUB 3 & TEI-P5   │
-└─────────────────────────┴────────────────────────┴─────────────────────┘
-```
-
-### A. Scan-Restaurierung & Bildbearbeitung
-- **Unabhängiges Rotations-Deskewing**: Automatische Ermittlung des Drehwinkels für linke (Verso) und rechte Seiten (Recto) via Projektionsprofil.
-- **Adaptive Hintergrund-Normalisierung**: Division durch morphologische Schließungsmasken entfernt Vergilbung, Schattenwurf und Durchscheinen (*Bleed-Through*), ohne dünne Haarstriche zu beschädigen.
-- **Diakritika-schonendes Distance-Transform Despeckling**: Zweizonen-Filterung: Während die Seitenränder vollständig geweißt werden, prüft das System innerhalb des Satzspiegels die Distanz zur nächsten echten Textzeile. Punkte (Anusvāra, Visarga, Candrabindu, Akzente) nahe der Grundlinie bleiben zu 100 % erhalten; isolierter Staub im Zwischenraum wird getilgt.
-- **Kolophon-Bereinigung**: Automatisches oder manuelles Weißblenden unbedruckter Restflächen am Kapitelende.
-
-### B. Hybride OCR & Token-Geometrie
-- **Lokale Geometrie (Tesseract)**: Schnelle pixelgenaue Wort-Bounding-Boxes für die unsichtbare Suchschicht.
-- **Multimodales VLM (Mistral OCR)**: Höchste Erkennungsgenauigkeit für anspruchsvolle Schriften (Devanāgarī, Polytonisches Griechisch, Fraktur, komplexe Ligaturen).
-- **Fuzzy Token-Anchor Alignment**: Dynamische Abstimmung zwischen VLM-Volltext und Scan-Koordinaten verhindert Phantom-Suchtreffer im Weißraum.
-
-### C. Digitaler Neusatz & Typst-Architektur
-- **1:1 Seiten- und Zeilentreue**: Jeder Zeilenumbruch und jeder Seitenwechsel entspricht exakt der historischen Vorlage.
-- **Das Interlinear-`#stack`-System**: Eine feste typografische Hierarchie stellt sicher, dass der Abstand zwischen zusammengehörigen Sprachzeilen (Intra-Paar: ca. 2,6 pt) stets deutlich kleiner ist als der Abstand zur nächsten Einheit (Inter-Paar: ca. 7,2 pt).
-- **Federnde Fußnoten-Verankerung**: Fußnoten werden via `#v(1fr, weak: true)` bündig an den unteren Satzspiegelrand gesetzt, getrennt durch eine 30%-Haarlinie.
-- **Birchville Scholarly Synthesis Standard**: Einheitliche Titelblätter mit Reihenwappen, Kolumnentitel mit Wechsel zwischen geraden und ungeraden Seiten.
-
-### D. Archiv- & Leseformate
-- **1:1 Sandwich-PDF**: Originalscan mit unsichtbarer, perfekt ausgerichteter Vektor-Textebene.
-- **EPUB 3**: Reflowable eBook mit eingebetteten Schriften (*STIX Two Text*, *Devanagari MT*).
-- **TEI-P5 XML**: Standardisierte Langzeitarchivierung nach Richtlinien der Digital Humanities.
-- **Strukturiertes AST**: `book.json` (maschinenlesbare Hierarchie mit BBoxes) und `book.md` (Markdown-Extrakt).
+1. **Durchsuchbares Faksimile (`Sandwich-PDF`)**: Das originale Scan-Bild bleibt sichtbar; dahinter liegt eine unsichtbare, am Zeilenverlauf ausgerichtete Textebene für Volltextsuche und Kopieren.
+2. **Digitales Neusatz-PDF (`Typst`)**: Ein neu gesetztes Vektor-PDF, wahlweise mit exakter 1:1-Seitenkonkordanz zur Vorlage oder als fortlaufender Fließsatz. Es stehen die Varianten *Original* (`original`), *Interlinear* (Originalschrift + IAST-Umschrift), *Transliteration* (nur IAST) und *Bilingual* (IAST + zeilenweise Übersetzung) zur Auswahl.
+3. **EPUB 3**: Fließtext-eBook mit eingebetteten Schriften für E-Reader und Tablets.
+4. **Markdown**: Strukturierter Volltext-Export für die Weiterverarbeitung in Text- und Redaktionswerkzeugen.
+5. **TEI-P5 XML**: Strukturierte XML-Ausgabe für geisteswissenschaftliche Langzeitarchive.
+6. **Abschlussbericht**: Zusammenfassung der erkannten Seitenzahlen, Konfidenzwerte und erzeugten Dateien.
 
 ---
 
-## 2. Die Editions-Matrix: Vier synchrone Ausgabeformen
+## 2. Zugang & Anmeldung
 
-Aus einem kanonischen Datensatz generiert die Pipeline vier synchrone Ausgaben:
+Das Web-Portal ist durch eine Zwei-Faktor-Authentifizierung (2FA) geschützt:
 
-1. **Monolingual Original (`original`)**: Reiner Neusatz der Originalschrift (z. B. Devanāgarī).
-2. **Interlinear Umschrift (`interlinear`)**: Originalschrift oben, wissenschaftliche Transliteration (IAST) direkt darunter.
-3. **Monolingual Umschrift (`transliteration`)**: Reines IAST mit vergrößertem Schriftgrad für optimale Lesbarkeit.
-4. **Interlinear Übersetzung (`bilingual`)**: IAST oben, zeilenweise deutsche oder englische Übersetzung in kursiver Schieferoptik darunter.
-
----
-
-## 3. Parameter-Katalog für den Nutzer (Service-Portal)
-
-Nicht alle Entscheidungen können vollautomatisch getroffen werden. Das Service-Portal stellt daher folgende Wahlmöglichkeiten bereit:
-
-| Parameter | Werte / Optionen | Standard | Beschreibung & Empfehlung |
-| :--- | :--- | :--- | :--- |
-| **`author`** | Freitext (z. B. `Otto Böhtlingk`) | `""` | Autor/Herausgeber für Titelblatt, PDF-Metadaten, TEI-P5 und EPUB 3. |
-| **`typeset_mode`** | `reconstructed_1to1`, `scholarly_reflow`, `dictionary_grid`, `paginated` | `reconstructed_1to1` | Steuert 1:1 seitenkonkordanten Neusatz (`--preserve-pages`) vs. wissenschaftlichen Fließsatz oder Wörterbuch-Raster. |
-| **`paper`** | `""` (Auto), `iso-b5`, `a4`, `a5` | `""` (Auto) | Übernimmt standardmäßig die exakte Scan-Geometrie oder erzwingt ein normiertes Druckformat. |
-| **`no_unpaper`** | `true`, `false` | `false` | Deaktiviert `unpaper`-Beschnitt (`--no-unpaper`), um empfindliche Marginalien und Randnotizen zu schützen. |
-| **`skip_preprocess`** | `true`, `false` | `false` | Überspringt die Bildvorverarbeitung (`--skip-preprocess`) bei bereits sauber entzerrten Scans oder schnellen Re-Runs. |
-| **`target_edition`** | `all`, `sandwich`, `original`, `interlinear`, `transliteration`, `bilingual` | `all` | Bestimmt, welche Dokumente der Multi-Edition-Matrix kompiliert werden (`sandwich` überspringt Neusatz/TEI/EPUB). |
-| **`spread_mode`** | `auto`, `split_spreads`, `single_page`, `raw` | `auto` | Trennt 2-seitige Buchscans (Doppelseiten) automatisch an der Mittellinie in Verso und Recto. |
-| **`despeckle_mode`** | `safe_philological`, `aggressive`, `off` | `safe_philological` | `safe_philological` schützt Akzente und Punkte; `aggressive` für grobe Kopien; `off` für historische Originalstrukturen. |
-| **`colophon_blank`** | `true`, `false` | `false` | Blendet leere Seitenbereiche nach dem finalen Kapitel-Kolophon weiß ein. |
-| **`font_family`** | `stix`, `libertine`, `deva_mt` | `stix` | **STIX Two Text** deckt IAST und indologische Diakritika vollständig ab; **Libertine** für westliche Standardtexte; **Deva MT** für traditionellen Devanāgarī-Bleisatz. |
-| **`body_start_page`** | Ganze Zahl (z. B. `10`) | `1` | Start-Seitenzahl des Haupttextes für native PDF Page Labels bei Kapitelauszügen. |
-| **`title_page_style`** | `birchville`, `minimal`, `none` | `birchville` | Wappen-Titelblatt nach Birchville Scholarly Synthesis Standard oder schlichter Textbeginn. |
-| **`apparatus_translit`**| `true`, `false` | `true` | Löst indische Manuskriptsiglen (`पं०`, `ख० पु०`) automatisch in standardisiertes IAST auf. |
+1. **Zugang beantragen (`https://birchville.org/onboarding`)**: Auf der Onboarding-Seite wählen Sie den gewünschten Dienst (*AlexandriaSandwich* oder *TOC Studio*) und senden die vorbereitete Anfrage an die Administration.
+2. **Kennwort & 2FA einrichten (`https://auth.birchville.org`)**: Nach der Freischaltung legen Sie über den Aktivierungslink Ihr Kennwort fest und verknüpfen Ihre Authenticator-App (z. B. Aegis, Bitwarden, Google Authenticator) oder einen FIDO2-Sicherheitsschlüssel (YubiKey).
+3. **Anmelden (`https://alex.birchville.org`)**: Nach dem Login steht das Portal entsprechend Ihren freigegebenen Rollen zur Verfügung.
 
 ---
 
-## 4. Benutzer-Onboarding, 2FA-Autorisierung & Portal-Nutzung
+## 3. Orientierung im Portal
 
-Um GPU- und Serverressourcen zu schützen und Ausführungsprozesse verifizierbar zuzuordnen, ist das gesamte Alexandria-Portal (`https://alex.birchville.org`) inklusive der Dienste AlexandriaSandwich und TOC-Injection Studio über den **Birchville Onboarding-Prozess** und Authelia (Zwei-Faktor-Authentifizierung) abgesichert.
+Die obere Navigationsleiste führt zu allen Arbeitsbereichen:
 
-```
-┌────────────────────────────────────────────────────────────────────────┐
-│                      4-STUFEN-ONBOARDING-PROZESS                       │
-├──────────────────┬──────────────────┬──────────────────┬───────────────┤
-│ 1. Antrag        │ 2. Bereitstellung│ 3. 2FA & Login   │ 4. Portal     │
-├──────────────────┼──────────────────┼──────────────────┼───────────────┤
-│ • Mail-Generator │ • CLI-Hash gener.│ • auth.birchville│ • Alexandria- │
-│   auf Portal     │ • Authelia YAML  │ • TOTP QR-Scan   │   Pipeline    │
-│ • Dienst-Wahl    │ • Job-Zuweisung  │   (Bitwarden/    │ • TOC-Studio  │
-│   (Alex / TOC)   │ • Einladungsmail │   Aegis/YubiKey) │ • Download    │
-└──────────────────┴──────────────────┴──────────────────┴───────────────┘
-```
+| Bereich | Aufgabe |
+| :--- | :--- |
+| **Übersicht** (`/`) | Einstiegsseite mit Kurzüberblick über die verfügbaren Werkzeuge. |
+| **Jobs** (`/dashboard`) | Liste aller eigenen und freigegebenen Aufträge mit aktuellem Status und Download-Zugriff. |
+| **TOC Studio** (`/toc`) | Eigenständiges Werkzeug zum Hinzufügen oder Korrigieren von PDF-Inhaltsverzeichnissen (Bookmarks) und Seitenzahlen-Labels. |
+| **Scan-Upload** (`/upload`) | Formular zum Hochladen neuer Scans (PDF, ZIP oder Bilddateien) und Starten eines Digitalisierungsauftrags. |
+| **Status** (`/status`) | Laufende Fortschrittsanzeige, Teilschritte und Systemauslastung. |
 
-### Der 4-Stufen-Workflow für Benutzer
-
-1. **Antrag über die Onboarding-Seite (`https://birchville.org/onboarding`)**:
-   Der Nutzer ruft die Onboarding-Seite auf. Ein schlanker Assistent generiert eine formatierte E-Mail-Vorlage zur Freischaltung des gewünschten Dienstes (AlexandriaSandwich oder TOC-Injection Studio), die direkt an die Administration gesendet wird.
-
-2. **Bereitstellung & Identitätsverwaltung durch die Administration**:
-   Der Administrator legt den Nutzer in der Identity DB (**LLDAP** unter `https://id.birchville.org` bzw. im lokalen Netzwerk unter `http://synology.local:17170`) mit Benutzername und E-Mail an und weist ihn den Gruppen (`alexandria-users`, `users`) zu. Der Nutzer erhält eine Aktivierungs-E-Mail zur Kennwort-Festlegung (oder eine bilinguale Einladung via `scripts/birchville_onboard.py`).
-
-3. **2-Faktor-Authentifizierung (2FA) auf `auth.birchville.org`**:
-   Der Nutzer meldet sich mit seinem Kennwort an, verknüpft seine Authenticator-App (Aegis, Bitwarden, Google Authenticator oder YubiKey FIDO2) und ist sofort für die berechtigten Portale freigeschaltet.
-
-4. **Portal-Nutzung auf `alex.birchville.org`**:
-   Im geschützten Portal nutzt der Nutzer die Digitalisierungsstraße für neue oder vorformulierte Aufträge oder öffnet das TOC-Injection Studio (`/toc`). Vorformulierte Aufträge können mit einem Klick auf **`▶ Jetzt auslösen`** gestartet werden. Nach Abschluss stehen Sandwich-PDF, Neusatz-PDF, TEI-P5 und Markdown zum Download bereit.
-
-### Administrator-Werkzeuge (`scripts/birchville_onboard.py`)
-
-Für Administratoren automatisiert das Tool die Kontenerstellung und das Auftrags-Staging:
-
-```bash
-# 1. Benutzer anlegen, Argon2id-Hash erzeugen und Einladungsmail drucken
-python3 scripts/birchville_onboard.py create \
-  --username scholar1 \
-  --display-name "Dr. Maria Muster" \
-  --email "maria.muster@example.org" \
-  --job boethlingk_sample
-
-# 2. Bestehenden Auftrag einem Benutzer als vorformuliert zuweisen
-python3 scripts/birchville_onboard.py stage \
-  --job tantrasara_kap3 \
-  --user scholar1
-
-# 3. Alle Aufträge und Staging-Status auflisten
-python3 scripts/birchville_onboard.py list
-```
+Rechts oben finden Sie Ihr **Benutzer-Menü** (mit Abmeldung via `Logout`) sowie den Umschalter für **Helle und Dunkle Ansicht** (`☾` / `☀`). Weiterführende Links zu *Handbuch*, *Editionen* und *GitHub* befinden sich in der Fußzeile der Seite.
 
 ---
 
-## 5. Nutzung über die Kommandozeile (CLI)
+## 4. Buch digitalisieren (`Scan-Upload`)
 
-### Multi-Edition aus kanonischem JSON erzeugen
-```bash
-# Alle 4 Editionen parallel generieren und mit PDF-Labels versehen
-python scripts/build_multi_edition.py \
-  data/tantrasara_chap3_canonical.json \
-  output/tantrasara/ \
-  --format all
+Öffnen Sie **`Scan-Upload`** (`/upload`) und gehen Sie in vier Schritten vor:
 
-# Nur die bilinguale Studienausgabe bauen
-python scripts/build_multi_edition.py \
-  data/tantrasara_chap3_canonical.json \
-  output/tantrasara/ \
-  --format bilingual
-```
+### Schritt 1: Quelldateien und Grunddaten festlegen
+- **Dateien**: Ziehen Sie ein PDF, ein ZIP-Archiv oder einzelne Bilddateien (`.png`, `.jpg`, `.jpeg`, `.tif`, `.tiff`) in das Upload-Feld.
+- **Job-Kennung (Ordnername)**: Kurzer Bezeichner ohne Leerzeichen (z. B. `boethlingk-1887`).
+- **Titel / Werkbezeichnung & Autor / Herausgeber (Optional)**: Werden für Deckblatt, PDF-Metadaten, TEI-P5 und EPUB 3 übernommen.
+- **Benutzer-Zuordnung**: Ordnet den Auftrag per Benutzername oder E-Mail-Adresse einem Konto zu (bei Standardkonten automatisch vorbelegt; Administratorinnen und Administratoren können Aufträge gezielt zuweisen oder leer lassen).
+- **OCR-Sprache**: Legt fest, welche Schriften und Sprachen im Faksimile-Textlayer verankert werden:
+  - *Westliche Drucke*: `deu+eng`, `eng`, `deu`, `fra`, `lat`
+  - *Gemischt mit Devanāgarī / Sanskrit*: `eng+san` (Englisch + Sanskrit), `deu+san` (Deutsch + Sanskrit) oder `deu+eng+san`
+  - *Reines Devanāgarī*: `san`
+- **PDF-Auflösung**: Standard `300 DPI` (Archiv-Standard); `400 DPI` für feine Diakritika, `150 DPI` für schnelle Probedurchläufe.
+- **Seiten-Limit**: `0` verarbeitet alle Seiten; eine Zahl größer `0` begrenzt den Lauf auf einen Test-Ausschnitt.
 
-### Diakritika-schonendes Scan-Cleaning
-```bash
-# PDF-Doppelseiten bereinigen und in Einzelseiten trennen
-python scripts/image_restoration.py \
-  scans/raw_book.pdf \
-  output/cleaned_book.pdf \
-  --split-spreads \
-  --dpi 300
-```
+### Schritt 2: OCR-Qualitätsprofil wählen
+Drei Profile steuern das Verhältnis zwischen lokalem Tesseract-OCR und multimodaler Texterkennung (Mistral OCR):
 
-### Indische Normalisierung & Transliteration
-```bash
-# Apparatus-Zeile normalisieren
-python scripts/indic_normalizer.py \
-  "पं० १० ख० पु० बिम्बप्रतिबिम्बेति पाठः ।" \
-  --apparatus
-# Ausgabe: paṃ. 10 kha. pu. bimbapratibimbeti pāṭhaḥ .
-```
+| Profil | Verhalten | Einsatzbereich |
+| :--- | :--- | :--- |
+| **100 % Maximum Quality** | Verarbeitet alle Seiten über Mistral AI OCR (Konfidenz-Schwelle `100 %`). | Historische Drucke, Fraktur, Sanskrit/Devanāgarī, komplexe Ligaturen (~0,004 USD / Seite). |
+| **85 % Hybrid & Budget** | Prüft Seiten zunächst lokal mit Tesseract und leitet nur Seiten unter `85 %` Konfidenz an Mistral weiter. | Moderne Drucke ab ca. 1950 mit gleichmäßigem Schriftbild. |
+| **100 % Lokal & Air-Gap** | Deaktiviert Mistral vollständig; ausschließlich lokale Tesseract-Erkennung. | Sensible Akten oder Bestände ohne externe Cloud-Verbindung. |
 
-### PDF-Seitenzahlen, Labels & Gliederung nachträglich setzen
+Unter dem Profilblock lassen sich bei Bedarf die **Confidence-Schwelle (%)** feinjustieren oder der **Mistral-Fallback** manuell deaktivieren.
 
-Im **TOC-Injection Studio (`/toc`)** wird beim Laden eines PDFs über `scripts/detect_pdf_toc.py` (`POST /toc/inspect`) automatisch eine hierarchische Gliederung für den Editor ermittelt:
-1. Vorhandene PDF-Bookmarks (`doc.get_toc()`),
-2. Gedruckte Inhaltsverzeichnisse (mit Römisch/Arabisch-Seitenzahl-Offset-Schätzung),
-3. Typografische Überschriften über Schriftgrad-Clustering.
+### Schritt 3: Erweiterte Satz- & Restaurierungsoptionen (optional)
+Im ausklappbaren Bereich **Erweiterte Optionen** passen Sie Bildbereinigung und Buchsatz an Ihre Vorlage an:
 
-```bash
-python scripts/postprocess_pdf_metadata.py \
-  document.pdf \
-  --title-page \
-  --body-start 10
-```
+| Feld im Portal | Bedeutung & Standardwert |
+| :--- | :--- |
+| **Typst-Neusatzmodus** | `reconstructed_1to1` (Standard: 1:1 Seitenkonkordanz zur Vorlage), `scholarly_reflow` (fortlaufender Fließsatz), `dictionary_grid` (Wörterbuch-/Tabellenraster) oder `paginated`. |
+| **Papierformat (Digitaler Neusatz)** | `Automatisch` (übernimmt Scan-Maße), `ISO B5`, `DIN A4` oder `DIN A5`. |
+| **Ziel-Edition / Ausgabemodus** | `Vollständige Matrix` (Sandwich + 4 Editionen), `bilingual`, `interlinear`, `transliteration`, `original` oder `Nur 1:1 Faksimile (Sandwich-PDF)`. |
+| **Scan-Restaurierung & Despeckling** | `Philologisch schonend` (Standard: entfernt Staubflecken unter Schutz von Diakritika), `Aggressiv` (stark verschmutzte Kopien) oder `Kein Despeckling`. |
+| **Doppelseiten-Splitting** | `Automatisch erkennen` (Standard: trennt Querformat-Doppelseiten am Falz), `Immer trennen` oder `Bereits Einzelseiten`. |
+| **Typografischer Font-Stack** | `STIX Two Text` (Standard, vollständige IAST-Diakritika), `Linux Libertine O` oder `Devanagari MT / Kohinoor`. |
+| **Buchkörper Startseite (PDF Labels)** | Startnummer für arabische Seitenzahlen bei Kapitelauszügen (z. B. `10`, Standard: `1`). |
+| **Titelblatt & Titelei** | `Birchville Scholarly Synthesis` (Reihen-Deckblatt mit Wappen), `Minimalistisch` oder `Kein Titelblatt`. |
+| **Unpaper-Beschnitt deaktivieren** | Schützt Ränder und Marginalien bei empfindlichen Scans vor automatischem Beschnitt. |
+| **Vorverarbeitung überspringen** | Überspringt die Bildbereinigung bei bereits entzerrten Scans oder schnellen Wiederholungsläufen. |
+| **Kolophon-Restfläche säubern** | Blendet die unbedruckte Fläche nach dem abschließenden Kapitel-Kolophon weiß aus. |
 
-### Golden-Regression-Suite ausführen
-```bash
-python3 scripts/run_regression_suite.py
-```
+### Schritt 4: Ausführen oder Vorformulieren
+- **Pipeline nach Upload sofort ausführen**: Startet die Verarbeitung direkt nach dem Hochladen und wechselt in die Status-Ansicht.
+- **Als vorformulierten Auftrag hinterlegen**: Speichert Dateien und Parameter ohne sofortigen Rechenlauf. Der Auftrag erscheint in **`Jobs`** und kann später per Klick gestartet werden.
 
 ---
 
-*[VLM]: Vision-Language Model: Ein multimodales KI-Modell, das Bildinhalte (Scans) und Sprache gleichzeitig versteht und dadurch selbst schwierigste historische Schriften fehlerfrei liest.
-*[OCR]: Optical Character Recognition: Automatische optische Zeichenerkennung zur Umwandlung von Bildtext in maschinenlesbaren Text.
-*[Sandwich-PDF]: Ein PDF, das den sichtbaren Scan als Bildseite zeigt, dahinter jedoch eine unsichtbare, exakt ausgerichtete Textebene für Volltextsuche und Textmarkierung enthält.
-*[Typst]: Ein modernes, extrem schnelles Satzsystem (Alternative zu LaTeX) für hochwertige wissenschaftliche Vektor-Druckausgaben.
-*[IAST]: International Alphabet of Sanskrit Transliteration: Das akademische Standard-Umschriftsystem für indische Schriften in lateinischen Buchstaben mit Diakritika.
-*[Devanāgarī]: Die traditionelle indische Silbenschrift für Sanskrit, Hindi und Marathi.
-*[Deskewing]: Automatisches Geraderichten schräg eingescannter Buchseiten.
-*[Despeckling]: Entfernung isolierter Staub- und Scan-Punkte im Weißraum unter Erhalt diakritischer Zeichen.
-*[TEI-P5]: Text Encoding Initiative: Internationaler XML-Standard für die digitale Langzeitarchivierung geisteswissenschaftlicher Texte.
-*[EPUB 3]: Standard-Dateiformat für digitale Bücher mit anpassbarem Fließtext (Reflowable) und eingebetteten Schriften.
-*[BBox]: Bounding Box: Die exakten Pixel-Koordinaten (Rechteck) eines Worts oder Buchstabens auf der Scan-Seite.
-*[AST]: Abstract Syntax Tree: Strukturierte, hierarchische Baumdarstellung des Buchinhalts (Seiten, Absätze, Zeilen, Wörter).
+## 5. Aufträge verfolgen & Ergebnisse herunterladen (`Jobs`)
+
+Unter **`Jobs`** (`/dashboard`) zeigt das Dashboard zuerst offene **Vorformulierte Aufträge** und darunter die Tabelle **Alle Buch-Projekte**:
+
+1. **Vorformulierte Aufträge starten**: Starten Sie einen Eintrag direkt aus der Zeile unter **Vorformulierte Aufträge** oder öffnen Sie die Detailseite und klicken dort im Banner auf **Auftrag jetzt auslösen**.
+2. **Fortschritt prüfen**: Über **`Live-Status & Teilschritte`** (`/status?job=<name>`) verfolgen Sie jede Verarbeitungsstufe in Echtzeit.
+3. **Ergebnisse herunterladen**: Auf der Job-Detailseite stehen die fertiggestellten PDFs (Faksimile-Sandwich und digitale Neusatz-Varianten), `EPUB 3`, `TEI-P5 XML`, `Markdown` sowie der Abschlussbericht direkt zum Download bereit.
+4. **Mit geänderten Parametern wiederholen (Re-Run)**: Im Bereich **Pipeline mit angepassten Parametern neu starten** können Sie Schwellenwert, OCR-Sprache, Mistral-Fallback, Neusatzmodus, Papierformat oder Vorverarbeitung ohne erneuten Datei-Upload anpassen und neu anstoßen. Über **`PDF-Textlayer-Editor`** lässt sich bei Bedarf die Textebene direkt korrigieren.
+
+---
+
+## 6. Inhaltsverzeichnis & Seitenzahlen bearbeiten (`TOC Studio`)
+
+Das **`TOC Studio`** (`/toc`) ergänzt beliebige bestehende PDF-Dateien um hierarchische Lesezeichen (Bookmarks) und konsistente Seitenzahlen — unabhängig davon, ob das PDF zuvor über AlexandriaSandwich erzeugt wurde:
+
+1. **Schritt 1 — PDF laden & Metadaten prüfen**:
+   - Ziehen Sie ein PDF in das Feld links (**PDF hier ablegen oder durchsuchen**).
+   - Das Portal liest Dateigröße, Seitenzahl und vorhandene Metadaten ein und füllt bei Bedarf Felder wie *Dokumenttitel*, *Autor*, *Thema* und *Schlagwörter*.
+   - Optional unter **Römische & Arabische Paginierung**: Geben Sie an, bis zu welcher physischen PDF-Seite das Vorwort römisch (`i..xvi`) zählt und ab welcher PDF-Seite der Haupttext arabisch (`1..N`) beginnt. Dadurch stimmt die angezeigte Seitenzahl im PDF-Viewer mit der gedruckten Buchseite überein.
+2. **Schritt 2 — Gliederung prüfen und anpassen**:
+   - Beim Öffnen eines PDFs ermittelt das Portal automatisch einen Gliederungsvorschlag (zunächst aus vorhandenen PDF-Lesezeichen, sonst aus einem gedruckten Inhaltsverzeichnis oder anhand der Überschriften-Schriftgrößen).
+   - Über das Banner oder die Schaltfläche **Struktur erkennen** lässt sich der Vorschlag jederzeit neu laden oder manuell im Textfeld bearbeiten:
+     - Jeder Eintrag steht in einer eigenen Zeile (`Titel` gefolgt von Punkten oder Leerzeichen und der Ziel-Seitenzahl, z. B. `1. Einleitung .......... 1`).
+     - Die Einrückung am Zeilenanfang (zwei Leerzeichen pro Stufe) bestimmt die Hierarchie-Ebene (`Teil`/`Kapitel`, `Abschnitt`, `Unterabschnitt`).
+     - Die Schaltflächen **+ Teil (L1)**, **+ Kapitel (L1)**, **+ Abschnitt (L2)**, **+ Unterabschnitt (L3)** fügen passende Vorlagen ein; **Auto-Repair** bereinigt Formatierungs- und Einrückungsfehler.
+   - Falls das PDF eine reine Bilddatei ohne Textebene ist, weist ein Hinweis darauf hin: Die Gliederung kann dann manuell eingetragen oder das PDF zuvor im **`Scan-Upload`** durchsuchbar gemacht werden.
+3. **Schritt 3 — Exportieren**:
+   - Nach Klick auf **Lesezeichen einbetten & herunterladen** erhalten Sie das aktualisierte PDF mit Lesezeichenbaum und Seiten-Labels direkt als Download.
+
+---
+
+## 7. Kurz-Glossar
+
+*[OCR]: Optical Character Recognition — Automatische Erkennung von Text in gescannten Buchseiten.
+*[VLM]: Vision-Language Model — Multimodales KI-Modell zur Erkennung komplexer Druckschriften, Tabellen und Diakritika aus Seitenbildern.
+*[Sandwich-PDF]: PDF-Datei mit dem sichtbaren Scan als Bild und einer unsichtbaren, durchsuchbaren Textebene dahinter.
+*[Neusatz-PDF]: Digital neu gesetztes Vektor-PDF (erstellt mit Typst) mit sauberem Schriftbild statt gescannter Pixelgrafik.
+*[IAST]: International Alphabet of Sanskrit Transliteration — Akademischer Standard zur Umschrift indischer Schriften in lateinische Buchstaben mit Diakritika.
+*[Devanāgarī]: Indische Silbenschrift für Sanskrit, Hindi und Marathi.
+*[TEI-P5]: Internationales XML-Format der Text Encoding Initiative zur Langzeitarchivierung wissenschaftlicher Texte.
+*[EPUB 3]: Standardformat für fließenden Text auf E-Readern und Tablets.
+*[2FA]: Zwei-Faktor-Authentifizierung — Anmeldung mit Kennwort plus zweitem Faktor (Authenticator-App oder Hardware-Schlüssel).
+
+---
+
+*Hinweis für Administratorinnen, Administratoren und Entwickler: Server-Betrieb, Nutzer-Provisionierung (`scripts/birchville_onboard.py`) und lokale Kommandozeilen-Werkzeuge sind in [Deployment](DEPLOY.md), [Installation](INSTALLATION.md) und [Verfahren](WIKI_VERFAHREN.md) dokumentiert.*

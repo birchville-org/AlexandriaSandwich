@@ -240,3 +240,47 @@ ls -lh /data/output/pdf/smoke_test.digital.pdf
 ```
 
 Alle drei Primär-Artefakte müssen in `/data/output/` vorliegen und über das Dashboard unter `http://<host>:8080/jobs/smoke_test` einsehbar sein.
+
+---
+
+## 7. Entwickler-CLI & Regressionsprüfung
+
+Für lokale Skript-Aufrufe außerhalb des Web-Portals stehen die einzelnen Verarbeitungsmodule direkt über `scripts/` bereit:
+
+### Multi-Edition aus kanonischem JSON erzeugen
+```bash
+python3 scripts/build_multi_edition.py \
+  data/tantrasara_chap3_canonical.json \
+  output/tantrasara/ \
+  --format all
+```
+
+### Diakritika-schonendes Scan-Cleaning & Indische Normalisierung
+```bash
+# PDF-Doppelseiten bereinigen und in Einzelseiten trennen
+python3 scripts/image_restoration.py \
+  scans/raw_book.pdf \
+  output/cleaned_book.pdf \
+  --split-spreads \
+  --dpi 300
+
+# Apparatus-Zeile nach IAST normalisieren
+python3 scripts/indic_normalizer.py \
+  "पं० १० ख० पु० बिम्बप्रतिबिम्बेति पाठः ।" \
+  --apparatus
+```
+
+### PDF-Seitenzahlen & Labels sowie automatische Gliederungsextraktion
+```bash
+python3 scripts/postprocess_pdf_metadata.py \
+  document.pdf \
+  --title-page \
+  --body-start 10
+```
+
+Für die automatische Gliederungsextraktion im TOC Studio (`POST /toc/inspect`) nutzt das Portal intern das Modul `scripts/detect_pdf_toc.py` (vorhandene PDF-Bookmarks → gedruckte Inhaltsverzeichnisse mit Römisch/Arabisch-Offset-Schätzung → typografisches Schriftgrad-Clustering).
+
+### Golden-Regression-Suite
+```bash
+python3 scripts/run_regression_suite.py
+```

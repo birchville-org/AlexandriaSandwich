@@ -233,3 +233,47 @@ ls -lh /data/output/pdf/smoke_test.sandwich.pdf
 ls -lh /data/output/tei/smoke_test.tei.xml
 ls -lh /data/output/pdf/smoke_test.digital.pdf
 ```
+
+---
+
+## 7. Developer CLI & Regression Suite
+
+For direct invocation outside the web portal, individual processing modules can be executed from `scripts/`:
+
+### Build Multi-Edition from Canonical JSON
+```bash
+python3 scripts/build_multi_edition.py \
+  data/tantrasara_chap3_canonical.json \
+  output/tantrasara/ \
+  --format all
+```
+
+### Diacritics-Preserving Scan Cleaning & Indic Normalization
+```bash
+# Clean PDF spreads and split into single pages
+python3 scripts/image_restoration.py \
+  scans/raw_book.pdf \
+  output/cleaned_book.pdf \
+  --split-spreads \
+  --dpi 300
+
+# Normalize apparatus line to IAST
+python3 scripts/indic_normalizer.py \
+  "पं० १० ख० पु० बिम्बप्रतिबिम्बेति पाठः ।" \
+  --apparatus
+```
+
+### PDF Page Labels & Automated Outline Detection
+```bash
+python3 scripts/postprocess_pdf_metadata.py \
+  document.pdf \
+  --title-page \
+  --body-start 10
+```
+
+For automated outline detection in TOC Studio (`POST /toc/inspect`), the portal uses `scripts/detect_pdf_toc.py` (existing PDF bookmarks -> printed TOC pages with Roman/Arabic offset estimation -> typographic font-size clustering).
+
+### Run Golden Regression Suite
+```bash
+python3 scripts/run_regression_suite.py
+```

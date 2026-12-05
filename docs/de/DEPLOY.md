@@ -83,3 +83,28 @@ bash scripts/deploy_ui_synology.sh
 ```
 
 
+
+---
+
+## Benutzer-Provisionierung & Admin-CLI (`scripts/birchville_onboard.py`)
+
+- **Identity DB (LLDAP) & Authelia (`auth.birchville.org`):** Verzeichnisgestützte Konten werden in LLDAP manuell den Gruppen `alexandria-users` bzw. `users` zugewiesen. Für lokale Authelia-YAML-Einträge (`users_database.yml`) legt `scripts/birchville_onboard.py create` standardmäßig die Gruppen `scholars,users` an (anpassbar über `--groups` und optional `--password`).
+- **Kontoerstellung, Argon2id-Hashing und Auftrags-Staging:**
+
+```bash
+# 1. Benutzer anlegen, Argon2id-Hash erzeugen und Einladungsmail ausgeben
+python3 scripts/birchville_onboard.py create \
+  --username scholar1 \
+  --display-name "Dr. Maria Muster" \
+  --email "maria.muster@example.org" \
+  --groups scholars,users \
+  --job boethlingk_sample
+
+# 2. Bestehenden Auftrag einem Benutzer als vorformuliert zuweisen (oder mit unstage zurücknehmen)
+python3 scripts/birchville_onboard.py stage \
+  --job tantrasara_kap3 \
+  --user scholar1
+
+# 3. Alle Aufträge und Staging-Status auflisten
+python3 scripts/birchville_onboard.py list
+```

@@ -83,3 +83,28 @@ bash scripts/deploy_ui_synology.sh
 ```
 
 
+
+---
+
+## User Provisioning & Admin CLI (`scripts/birchville_onboard.py`)
+
+- **Identity DB (LLDAP) & Authelia (`auth.birchville.org`):** Directory-backed accounts are assigned manually in LLDAP to `alexandria-users` / `users`. For local Authelia `users_database.yml` entries, `scripts/birchville_onboard.py create` defaults to `--groups scholars,users` (customizable via `--groups` and optional `--password`).
+- **Account creation, Argon2id hashing, and job staging:**
+
+```bash
+# 1. Provision user, generate Argon2id hash, and print invitation email
+python3 scripts/birchville_onboard.py create \
+  --username scholar1 \
+  --display-name "Dr. Maria Scholar" \
+  --email "scholar@example.org" \
+  --groups scholars,users \
+  --job boethlingk_sample
+
+# 2. Assign an existing job to a user as staged (or clear with unstage)
+python3 scripts/birchville_onboard.py stage \
+  --job tantrasara_kap3 \
+  --user scholar1
+
+# 3. List all jobs and their staging status
+python3 scripts/birchville_onboard.py list
+```
