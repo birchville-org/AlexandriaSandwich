@@ -1,0 +1,1100 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Automatisierte Buch-Digitalisierung mit Hybrid-OCR, TEI-P5, Sandwich-PDF & Typst Neusatz.">
+      
+      
+        <meta name="author" content="AlexandriaSandwich Team">
+      
+      
+        <link rel="canonical" href="https://docs.birchville.org/AlexandriaSandwich/en/BENUTZERHANDBUCH/">
+      
+      
+        <link rel="prev" href="../">
+      
+      
+        <link rel="next" href="../INSTALLATION/">
+      
+      
+        
+          <link rel="alternate" href="../../BENUTZERHANDBUCH/" hreflang="de">
+        
+          <link rel="alternate" href="./" hreflang="en">
+        
+      
+      
+      <link rel="icon" href="../../assets/birchville_logo.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>User Manual - AlexandriaSandwich</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../stylesheets/birchville.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://docs.birchville.org/AlexandriaSandwich/assets/og-icon.png">
+  <meta property="og:image:width" content="128">
+  <meta property="og:image:height" content="128">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:image" content="https://docs.birchville.org/AlexandriaSandwich/assets/og-icon.png">
+  <link rel="apple-touch-icon" href="https://docs.birchville.org/AlexandriaSandwich/assets/og-icon.png">
+
+  </head>
+  
+  
+    
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#user-manual-web-portal-digitization-toc-studio" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../" title="AlexandriaSandwich" class="md-header__button md-logo" aria-label="AlexandriaSandwich" data-md-component="logo">
+      
+  <img src="../../assets/birchville_logo.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            AlexandriaSandwich
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              User Manual
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+    
+    
+    
+      <div class="md-header__option">
+  <div class="md-select">
+    
+    <button class="md-header__button md-icon" aria-label="Select language">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m12.87 15.07-2.54-2.51.03-.03A17.5 17.5 0 0 0 14.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2zm-2.62 7 1.62-4.33L19.12 17z"/></svg>
+    </button>
+    <div class="md-select__inner">
+      <ul class="md-select__list">
+        
+          <li class="md-select__item">
+            <a href="../../BENUTZERHANDBUCH/" hreflang="de" class="md-select__link">
+              Deutsch
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="./" hreflang="en" class="md-select__link">
+              English
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</div>
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/birchville-org/AlexandriaSandwich" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    birchville-org/AlexandriaSandwich
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+  
+
+<nav class="md-nav md-nav--primary md-nav--integrated" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../" title="AlexandriaSandwich" class="md-nav__button md-logo" aria-label="AlexandriaSandwich" data-md-component="logo">
+      
+  <img src="../../assets/birchville_logo.png" alt="logo">
+
+    </a>
+    AlexandriaSandwich
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/birchville-org/AlexandriaSandwich" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    birchville-org/AlexandriaSandwich
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    User Manual
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    User Manual
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-what-does-alexandriasandwich-produce" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. What Does AlexandriaSandwich Produce?
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-access-sign-in" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Access &amp; Sign-In
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-portal-navigation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Portal Navigation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-digitizing-a-book-scan-upload" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Digitizing a Book (Scan-Upload)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. Digitizing a Book (Scan-Upload)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#step-1-upload-source-files-metadata" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 1: Upload Source Files &amp; Metadata
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-2-select-an-ocr-strategy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 2: Select an OCR Strategy
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-3-advanced-typesetting-restoration-options-optional" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 3: Advanced Typesetting &amp; Restoration Options (Optional)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-4-launch-or-stage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 4: Launch or Stage
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-tracking-jobs-downloading-results-jobs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Tracking Jobs &amp; Downloading Results (Jobs)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-editing-bookmarks-page-labels-toc-studio" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Editing Bookmarks &amp; Page Labels (TOC Studio)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-quick-glossary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Quick Glossary
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../INSTALLATION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../WIKI_VERFAHREN/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pipeline Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../PIPELINE_ARTIFACTS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pipeline Artifacts & Quality Status
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../EVOLUTION_WORKFLOW/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Evolutionary Engine
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../TARGET_FORMATS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Target Formats & Dual Layout
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../CORRECTION_PATHS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Correction Paths
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../DEPLOY/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Deployment
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../STORAGE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Storage Layout
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../N8N/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    n8n Integration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../case-study/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Case Study (Böhtlingk 1887)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../case-study-dhatupatha/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Case Study (Dhātu-Pāṭha)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../case-study-bau/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Case Study (Bṛhadāraṇyaka I.4)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="user-manual-web-portal-digitization-toc-studio">User Manual: Web Portal, Digitization &amp; TOC Studio</h1>
+<p>Through the <strong>AlexandriaSandwich</strong> web portal (<code>https://alex.birchville.org</code>), you can convert scanned books and PDFs into searchable facsimiles, re-typeset vector PDFs, and archival text or eBook editions.</p>
+<hr />
+<h2 id="1-what-does-alexandriasandwich-produce">1. What Does AlexandriaSandwich Produce?</h2>
+<p>Depending on your selected target edition, a pipeline run produces up to six output formats:</p>
+<ol>
+<li><strong>Searchable Facsimile (<code>Sandwich PDF</code>)</strong>: Preserves the original scanned page image while placing an invisible, line-aligned text layer underneath for full-text search and copying.</li>
+<li><strong>Digital <abbr title="Newly typeset vector PDF generated via Typst instead of rasterized scan images.">Typeset PDF</abbr> (<code>Typst</code>)</strong>: Generates a clean vector PDF, either with 1:1 page concordance matching the historical source or as continuous flowing text. Available variants include <em>Original</em> (<code>original</code>), <em>Interlinear</em> (original script + <abbr title="International Alphabet of Sanskrit Transliteration — Scholarly romanization standard for Indic scripts using Latin characters with diacritics.">IAST</abbr>), <em>Transliteration</em> (<abbr title="International Alphabet of Sanskrit Transliteration — Scholarly romanization standard for Indic scripts using Latin characters with diacritics.">IAST</abbr> only), and <em>Bilingual</em> (<abbr title="International Alphabet of Sanskrit Transliteration — Scholarly romanization standard for Indic scripts using Latin characters with diacritics.">IAST</abbr> + line-by-line translation).</li>
+<li><strong><abbr title="Standard reflowable eBook format for tablets and eReaders.">EPUB 3</abbr></strong>: Reflowable eBook with embedded fonts for eReaders and tablets.</li>
+<li><strong>Markdown</strong>: Structured plain-text export for downstream editing and publishing workflows.</li>
+<li><strong><abbr title="International XML encoding standard maintained by the Text Encoding Initiative for digital humanities archives.">TEI-P5</abbr> XML</strong>: Structured XML conforming to Text Encoding Initiative archival standards.</li>
+<li><strong>Summary Report</strong>: Overview of processed pages, <abbr title="Optical Character Recognition — Automated extraction of text from scanned book pages.">OCR</abbr> confidence metrics, and generated files.</li>
+</ol>
+<hr />
+<h2 id="2-access-sign-in">2. Access &amp; Sign-In</h2>
+<p>The web portal is protected by two-factor authentication (<abbr title="Two-Factor Authentication — Sign-in using a password plus a second verification factor (authenticator app or hardware key).">2FA</abbr>):</p>
+<ol>
+<li><strong>Request Access (<code>https://birchville.org/onboarding</code>)</strong>: Open the onboarding page, choose the desired service (<em>AlexandriaSandwich</em> or <em>TOC Studio</em>), and send the generated access request to the administration.</li>
+<li><strong>Password &amp; <abbr title="Two-Factor Authentication — Sign-in using a password plus a second verification factor (authenticator app or hardware key).">2FA</abbr> Setup (<code>https://auth.birchville.org</code>)</strong>: Once provisioned, set your password via the activation link and enroll your authenticator app (e.g. Aegis, Bitwarden, Google Authenticator) or a FIDO2 hardware key (YubiKey).</li>
+<li><strong>Sign In (<code>https://alex.birchville.org</code>)</strong>: After signing in, the portal sections enabled for your account become available.</li>
+</ol>
+<hr />
+<h2 id="3-portal-navigation">3. Portal Navigation</h2>
+<p>The top navigation bar provides direct access to all workspace views:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Area</th>
+<th style="text-align: left;">Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Übersicht</strong> (<code>/</code>)</td>
+<td style="text-align: left;">Overview of available digitization tools.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Jobs</strong> (<code>/dashboard</code>)</td>
+<td style="text-align: left;">List of your jobs and shared jobs with status tracking and artifact downloads.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>TOC Studio</strong> (<code>/toc</code>)</td>
+<td style="text-align: left;">Standalone tool to inspect, edit, and inject PDF bookmarks and page labels.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Scan-Upload</strong> (<code>/upload</code>)</td>
+<td style="text-align: left;">Form for uploading book scans (PDF, ZIP, or image files) and launching digitization jobs.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Status</strong> (<code>/status</code>)</td>
+<td style="text-align: left;">Live progress indicator, stage logs, and system capacity status.</td>
+</tr>
+</tbody>
+</table>
+<p>In the top-right corner, you will find your <strong>User Menu</strong> (including <code>Logout</code>) and the <strong>Light/Dark Theme Toggle</strong> (<code>☾</code> / <code>☀</code>). External links to the manual, editions, and GitHub live in the page footer.</p>
+<hr />
+<h2 id="4-digitizing-a-book-scan-upload">4. Digitizing a Book (<code>Scan-Upload</code>)</h2>
+<p>Open <strong><code>Scan-Upload</code></strong> (<code>/upload</code>) and follow four steps:</p>
+<h3 id="step-1-upload-source-files-metadata">Step 1: Upload Source Files &amp; Metadata</h3>
+<ul>
+<li><strong>Files</strong>: Drag and drop a PDF, a ZIP archive, or individual page images (<code>.png</code>, <code>.jpg</code>, <code>.jpeg</code>, <code>.tif</code>, <code>.tiff</code>) into the upload zone.</li>
+<li><strong>Job Identifier (<code>Job-Kennung (Ordnername)</code>)</strong>: Short identifier without spaces (e.g. <code>boethlingk-1887</code>).</li>
+<li><strong>Work Title &amp; Author/Editor (<code>Titel / Werkbezeichnung</code>, Optional)</strong>: Embedded on the title page and inside PDF, <abbr title="International XML encoding standard maintained by the Text Encoding Initiative for digital humanities archives.">TEI-P5</abbr>, and <abbr title="Standard reflowable eBook format for tablets and eReaders.">EPUB 3</abbr> metadata.</li>
+<li><strong>User Assignment (<code>Benutzer-Zuordnung</code>)</strong>: Assigns the job to a specific username or email address (pre-filled for standard accounts; administrators can assign jobs to users or leave it blank for public visibility).</li>
+<li><strong><abbr title="Optical Character Recognition — Automated extraction of text from scanned book pages.">OCR</abbr> Language (<code>lang</code>)</strong>: Controls script segmentation for the facsimile search layer:</li>
+<li><em>Western editions</em>: <code>deu+eng</code>, <code>eng</code>, <code>deu</code>, <code>fra</code>, <code>lat</code></li>
+<li><em>Mixed editions with <abbr title="Traditional Indic syllabic script used for Sanskrit, Hindi, and Marathi.">Devanāgarī</abbr> / Sanskrit</em>: <code>eng+san</code>, <code>deu+san</code>, or <code>deu+eng+san</code></li>
+<li><em>Pure <abbr title="Traditional Indic syllabic script used for Sanskrit, Hindi, and Marathi.">Devanāgarī</abbr></em>: <code>san</code></li>
+<li><strong>PDF Resolution</strong>: Default <code>300 DPI</code> (archival standard); <code>400 DPI</code> for fine diacritics; <code>150 DPI</code> for quick test runs.</li>
+<li><strong>Page Limit</strong>: <code>0</code> processes all pages; any number above <code>0</code> limits the run to a test excerpt.</li>
+</ul>
+<h3 id="step-2-select-an-ocr-strategy">Step 2: Select an <abbr title="Optical Character Recognition — Automated extraction of text from scanned book pages.">OCR</abbr> Strategy</h3>
+<p>Three presets balance local Tesseract <abbr title="Optical Character Recognition — Automated extraction of text from scanned book pages.">OCR</abbr> against multimodal Vision-Language recognition (Mistral <abbr title="Optical Character Recognition — Automated extraction of text from scanned book pages.">OCR</abbr>):</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Preset</th>
+<th style="text-align: left;">Behavior</th>
+<th style="text-align: left;">Best For</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>100 % Maximum Quality</strong></td>
+<td style="text-align: left;">Processes all pages via Mistral AI <abbr title="Optical Character Recognition — Automated extraction of text from scanned book pages.">OCR</abbr> (confidence threshold <code>100 %</code>).</td>
+<td style="text-align: left;">Historical prints, Fraktur, Sanskrit/<abbr title="Traditional Indic syllabic script used for Sanskrit, Hindi, and Marathi.">Devanāgarī</abbr>, dense ligatures (~0.004 USD / page).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>85 % Hybrid &amp; Budget</strong></td>
+<td style="text-align: left;">Runs local Tesseract first and routes only pages below <code>85 %</code> confidence to Mistral.</td>
+<td style="text-align: left;">Clean modern prints (c. 1950 onward).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>100 % Lokal &amp; Air-Gap</strong></td>
+<td style="text-align: left;">Disables Mistral completely; local Tesseract <abbr title="Optical Character Recognition — Automated extraction of text from scanned book pages.">OCR</abbr> only.</td>
+<td style="text-align: left;">Sensitive holdings without external cloud calls.</td>
+</tr>
+</tbody>
+</table>
+<p>Below the cards, you can adjust the exact <strong>Confidence Threshold (%)</strong> or manually disable the Mistral fallback.</p>
+<h3 id="step-3-advanced-typesetting-restoration-options-optional">Step 3: Advanced Typesetting &amp; Restoration Options (Optional)</h3>
+<p>Expand <strong>Erweiterte Optionen</strong> to tailor image cleaning and typography:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Portal Control</th>
+<th style="text-align: left;">Purpose &amp; Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Typst-Neusatzmodus</strong></td>
+<td style="text-align: left;"><code>reconstructed_1to1</code> (default: 1:1 page concordance), <code>scholarly_reflow</code>, <code>dictionary_grid</code>, or <code>paginated</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Papierformat (Digitaler Neusatz)</strong></td>
+<td style="text-align: left;"><code>Automatisch</code> (matches scan geometry), <code>ISO B5</code>, <code>DIN A4</code>, or <code>DIN A5</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Ziel-Edition / Ausgabemodus</strong></td>
+<td style="text-align: left;"><code>all</code> (Sandwich + 4 editions), <code>bilingual</code>, <code>interlinear</code>, <code>transliteration</code>, <code>original</code>, or <code>sandwich</code> (facsimile only).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Scan-Restaurierung &amp; Despeckling</strong></td>
+<td style="text-align: left;"><code>safe_philological</code> (default: preserves diacritics near baselines), <code>aggressive</code> (heavy scan noise), or <code>off</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Doppelseiten-Splitting</strong></td>
+<td style="text-align: left;"><code>auto</code> (default: splits landscape spreads at the gutter), <code>split_spreads</code>, or <code>single_page</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Typografischer Font-Stack</strong></td>
+<td style="text-align: left;"><code>STIX Two Text</code> (default, full <abbr title="International Alphabet of Sanskrit Transliteration — Scholarly romanization standard for Indic scripts using Latin characters with diacritics.">IAST</abbr> support), <code>Linux Libertine O</code>, or <code>Devanagari MT / Kohinoor</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Buchkörper Startseite (PDF Labels)</strong></td>
+<td style="text-align: left;">Starting Arabic page number for excerpt volumes (e.g. <code>10</code>, default: <code>1</code>).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Titelblatt &amp; Titelei</strong></td>
+<td style="text-align: left;"><code>birchville</code> (standard coat-of-arms title page), <code>minimal</code>, or <code>none</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Unpaper-Beschnitt deaktivieren</strong></td>
+<td style="text-align: left;">Keeps margins and marginalia intact without automatic cropping.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Vorverarbeitung überspringen</strong></td>
+<td style="text-align: left;">Skips deskewing/restoration for already cleaned scans or fast re-runs.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Kolophon-Restfläche säubern</strong></td>
+<td style="text-align: left;">Blanks unprinted whitespace below the final chapter colophon.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="step-4-launch-or-stage">Step 4: Launch or Stage</h3>
+<ul>
+<li><strong>Pipeline nach Upload sofort ausführen</strong>: Starts processing immediately after upload and opens the live status view.</li>
+<li><strong>Als vorformulierten Auftrag hinterlegen</strong>: Saves files and parameters without starting computation yet. The staged job can be triggered later from <strong><code>Jobs</code></strong>.</li>
+</ul>
+<hr />
+<h2 id="5-tracking-jobs-downloading-results-jobs">5. Tracking Jobs &amp; Downloading Results (<code>Jobs</code>)</h2>
+<p>Under <strong><code>Jobs</code></strong> (<code>/dashboard</code>), the dashboard displays <strong>Vorformulierte Aufträge</strong> (Staged Jobs) at the top followed by the <strong>Alle Buch-Projekte</strong> table:</p>
+<ol>
+<li><strong>Start Staged Jobs</strong>: Launch a staged job directly from its row in <strong>Vorformulierte Aufträge</strong>, or open its detail page and click <strong>Auftrag jetzt auslösen</strong> in the top banner.</li>
+<li><strong>Monitor Progress</strong>: Follow stage execution and logs under <strong><code>Live-Status &amp; Teilschritte</code></strong> (<code>/status?job=&lt;name&gt;</code>).</li>
+<li><strong>Download Outputs</strong>: The job detail page provides direct downloads for the Facsimile <abbr title="PDF showing the original scanned image with an invisible, searchable text layer aligned behind it.">Sandwich PDF</abbr>, Digital <abbr title="Newly typeset vector PDF generated via Typst instead of rasterized scan images.">Typeset PDF</abbr> editions, <code>EPUB 3</code>, <code>TEI-P5 XML</code>, <code>Markdown</code>, and the completion report.</li>
+<li><strong>Re-Run with Adjusted Parameters</strong>: Use <strong>Pipeline mit angepassten Parametern neu starten</strong> to change threshold, language, Mistral fallback, typesetting mode, paper size, or preprocessing without re-uploading files. Use <strong><code>PDF-Textlayer-Editor</code></strong> to inspect or edit text layers directly.</li>
+</ol>
+<hr />
+<h2 id="6-editing-bookmarks-page-labels-toc-studio">6. Editing Bookmarks &amp; Page Labels (<code>TOC Studio</code>)</h2>
+<p><strong><code>TOC Studio</code></strong> (<code>/toc</code>) adds hierarchical bookmarks and native page labels to any existing PDF, even if it was not generated by AlexandriaSandwich:</p>
+<ol>
+<li><strong>Step 1 — Load PDF &amp; Metadata</strong>:</li>
+<li>Drop or select a <code>.pdf</code> file in the left pane.</li>
+<li>The portal extracts page count and document metadata (<em>Title</em>, <em>Author</em>, <em>Subject</em>, <em>Keywords</em>).</li>
+<li>Under <strong>Römische &amp; Arabische Paginierung</strong>, optionally specify where front-matter Roman numerals (<code>i..xvi</code>) end and where Arabic main-text numbering (<code>1..N</code>) starts so PDF viewers display printed page numbers accurately.</li>
+<li><strong>Step 2 — Review &amp; Edit Outline</strong>:</li>
+<li>Loading a PDF automatically proposes a structured outline (from existing PDF bookmarks, a printed Table of Contents page, or typographic heading sizes).</li>
+<li>Use <strong>Struktur erkennen</strong> to re-run detection or edit lines directly in the outline box:<ul>
+<li>Each line holds a heading title followed by dots/spaces and the target page number (e.g. <code>1. Introduction .......... 1</code>).</li>
+<li>Leading indentation (two spaces per level) defines hierarchy depth (Part/Chapter -&gt; Section -&gt; Subsection).</li>
+<li>Toolbar buttons (<strong>+ Teil (L1)</strong>, <strong>+ Kapitel (L1)</strong>, <strong>+ Abschnitt (L2)</strong>, <strong>+ Unterabschnitt (L3)</strong>) insert ready-to-edit entries; <strong>Auto-Repair</strong> normalizes formatting and hierarchy jumps.</li>
+</ul>
+</li>
+<li>If the PDF contains only scanned images without a text layer, either enter the outline manually or run the file through <strong><code>Scan-Upload</code></strong> first.</li>
+<li><strong>Step 3 — Export</strong>:</li>
+<li>Click <strong>Lesezeichen einbetten &amp; herunterladen</strong> to download the updated PDF with embedded bookmarks and page labels.</li>
+</ol>
+<hr />
+<h2 id="7-quick-glossary">7. Quick Glossary</h2>
+<hr />
+<p><em>Note for administrators and developers: Server deployment, user provisioning (<code>scripts/birchville_onboard.py</code>), and command-line utilities are documented in <a href="../DEPLOY/">Deployment</a>, <a href="../INSTALLATION/">Installation</a>, and <a href="../WIKI_VERFAHREN/">Pipeline Architecture</a>.</em></p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.sections", "navigation.expand", "navigation.top", "toc.integrate", "search.suggest", "search.highlight", "content.code.copy", "content.tooltips"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>
